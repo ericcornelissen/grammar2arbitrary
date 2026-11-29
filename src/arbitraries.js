@@ -50,7 +50,7 @@ function ruleToArbitrary(rule) {
     case rule instanceof Repeat: {
       const { min } = rule.parameters;
       const subject = toArbitrary(rule.subject);
-      return `fc.array(${subject},{minLength:${min}}).map(array=>array.join(""))`;
+      return `fc.string({unit:${subject},minLength:${min}})`;
     }
     case rule instanceof Sequence: {
       const subjects = rule.subjects
