@@ -6,7 +6,7 @@ import { Constraint, None } from "./constraints.js";
 
 const secret = Symbol();
 
-class Term {
+export class Term {
   #constraint;
 
   constructor(password) {
@@ -20,6 +20,7 @@ class Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return this.#constraint.equals(that.#constraint);
   }
 
@@ -48,6 +49,7 @@ export class Apply extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Apply &&
       this.#identifier === that.#identifier &&
@@ -62,7 +64,7 @@ export class External extends Term {
   constructor(identifier) {
     super(secret);
 
-    assert(typeof identifier === "number");
+    assert(typeof identifier === "number" && Number.isFinite(identifier));
 
     this.#identifier = identifier;
   }
@@ -72,6 +74,7 @@ export class External extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof External &&
       this.#identifier === that.#identifier &&
@@ -98,6 +101,7 @@ export class OneOf extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof OneOf &&
       this.#options.length === that.#options.length &&
@@ -125,6 +129,7 @@ export class Optional extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Optional &&
       this.#option.equals(that.#option) &&
@@ -140,8 +145,8 @@ export class Range extends Term {
   constructor(start, end) {
     super(secret);
 
-    assert(typeof start === "number");
-    assert(typeof end === "number");
+    assert(typeof start === "number" && Number.isFinite(start));
+    assert(typeof end === "number" && Number.isFinite(end));
     assert(start < end);
 
     this.#start = start;
@@ -156,6 +161,7 @@ export class Range extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Range &&
       this.#start === that.#start &&
@@ -173,7 +179,7 @@ export class Repeat extends Term {
     super(secret);
 
     assert(subject instanceof Term);
-    assert(typeof min === "number" && !Number.isNaN(min));
+    assert(typeof min === "number" && Number.isFinite(min));
 
     this.#min = min;
     this.#subject = subject;
@@ -188,6 +194,7 @@ export class Repeat extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Repeat &&
       this.#min === that.#min &&
@@ -215,6 +222,7 @@ export class Sequence extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Sequence &&
       this.#subjects.length === that.#subjects.length &&
@@ -242,6 +250,7 @@ export class Terminal extends Term {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Terminal &&
       this.#term === that.#term &&

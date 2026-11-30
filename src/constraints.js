@@ -10,6 +10,7 @@ export class Constraint {
   }
 
   equals() {
+    assert(arguments.length === 1);
     return true;
   }
 }
@@ -22,6 +23,7 @@ export class None extends Constraint {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return that instanceof None && super.equals(that);
   }
 }
@@ -44,6 +46,7 @@ export class Not extends Constraint {
   }
 
   equals(that) {
+    assert(arguments.length === 1);
     return (
       that instanceof Not &&
       this.#exclusions.length === that.#exclusions.length &&
