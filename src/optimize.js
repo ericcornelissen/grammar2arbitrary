@@ -15,13 +15,7 @@ import {
 } from "./terms.js";
 
 export function optimize(rules) {
-  const result = new Map();
-  for (const [name, rule] of flatten(rules).entries()) {
-    const optimized = simplify(rule);
-    result.set(name, optimized);
-  }
-
-  return result;
+  return simplify(flatten(rules));
 }
 
 function flatten(rules) {
@@ -78,82 +72,90 @@ function flatten(rules) {
   return result;
 }
 
-function simplify(rule) {
-  switch (true) {
-    case rule instanceof Apply: {
-      return rule;
-    }
-    case rule instanceof External: {
-      return rule;
-    }
-    case rule instanceof OneOf: {
-      const constraint = rule.constraint;
-      const subjects = rule.options.map(simplify);
-      return new OneOf(subjects).withConstraint(constraint);
-    }
-    case rule instanceof Optional: {
-      const constraint = rule.constraint;
-
-      let subject = rule.option;
-      while (subject instanceof Optional) {
-        subject = subject.option;
+function simplify(rules) {
+  function simplify(rule) {
+    switch (true) {
+      case rule instanceof Apply: {
+        return rule;
       }
-      subject = simplify(subject);
-
-      return new Optional(subject).withConstraint(constraint);
-    }
-    case rule instanceof Range: {
-      return rule;
-    }
-    case rule instanceof Repeat: {
-      const constraint = rule.constraint;
-      const parameters = rule.parameters;
-      const subject = simplify(rule.subject);
-      return new Repeat(subject, parameters).withConstraint(constraint);
-    }
-    case rule instanceof Sequence: {
-      if (rule.subjects.length === 1) {
-        return simplify(rule.subjects[0]);
+      case rule instanceof External: {
+        return rule;
       }
+      case rule instanceof OneOf: {
+        const constraint = rule.constraint;
+        const subjects = rule.options.map(simplify);
+        return new OneOf(subjects).withConstraint(constraint);
+      }
+      case rule instanceof Optional: {
+        const constraint = rule.constraint;
 
-      const flattened = [];
-      for (const subject of rule.subjects) {
-        if (subject instanceof Sequence) {
-          flattened.push(...subject.subjects);
-        } else {
-          flattened.push(subject);
+        let subject = rule.option;
+        while (subject instanceof Optional) {
+          subject = subject.option;
         }
-      }
+        subject = simplify(subject);
 
-      const subjects = [];
-      let [previous, current] = [];
-      for (current of flattened) {
-        if (previous) {
-          const merged = merge(previous, current);
-          if (merged) {
-            current = merged;
+        return new Optional(subject).withConstraint(constraint);
+      }
+      case rule instanceof Range: {
+        return rule;
+      }
+      case rule instanceof Repeat: {
+        const constraint = rule.constraint;
+        const parameters = rule.parameters;
+        const subject = simplify(rule.subject);
+        return new Repeat(subject, parameters).withConstraint(constraint);
+      }
+      case rule instanceof Sequence: {
+        if (rule.subjects.length === 1) {
+          return simplify(rule.subjects[0]);
+        }
+
+        const flattened = [];
+        for (const subject of rule.subjects) {
+          if (subject instanceof Sequence) {
+            flattened.push(...subject.subjects);
           } else {
-            subjects.push(previous);
+            flattened.push(subject);
           }
         }
 
-        previous = current;
-      }
-      subjects.push(current);
+        const subjects = [];
+        let [previous, current] = [];
+        for (current of flattened) {
+          if (previous) {
+            const merged = merge(previous, current);
+            if (merged) {
+              current = merged;
+            } else {
+              subjects.push(previous);
+            }
+          }
 
-      const optimized = new Sequence(subjects);
-      if (rule.equals(optimized)) {
+          previous = current;
+        }
+        subjects.push(current);
+
+        const optimized = new Sequence(subjects);
+        if (rule.equals(optimized)) {
+          return rule;
+        } else {
+          return simplify(optimized);
+        }
+      }
+      case rule instanceof Terminal: {
         return rule;
-      } else {
-        return simplify(optimized);
       }
     }
-    case rule instanceof Terminal: {
-      return rule;
-    }
-    default:
-      assert(false);
+    assert(false);
   }
+
+  const result = new Map();
+  for (let [name, rule] of rules.entries()) {
+    result.set(name, simplify(rule));
+  }
+
+  return result;
 }
 
 function merge(a, b) {
