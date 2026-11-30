@@ -11,15 +11,23 @@ import {
   Range,
   Repeat,
   Sequence,
+  Term,
   Terminal,
 } from "./terms.js";
 
 export function optimize(rules) {
+  assert(rules instanceof Map);
+  assert(rules.keys().every((key) => typeof key === "string"));
+  assert(rules.values().every((value) => value instanceof Term));
   return simplify(flatten(rules));
 }
 
 function flatten(rules) {
+  assert(rules instanceof Map);
+  assert(rules.keys().every((key) => typeof key === "string"));
+  assert(rules.values().every((value) => value instanceof Term));
   function flatten(rule) {
+    assert(rule instanceof Term);
     switch (true) {
       case rule instanceof Apply: {
         const constraint = rule.constraint;
@@ -73,7 +81,11 @@ function flatten(rules) {
 }
 
 function simplify(rules) {
+  assert(rules instanceof Map);
+  assert(rules.keys().every((key) => typeof key === "string"));
+  assert(rules.values().every((value) => value instanceof Term));
   function simplify(rule) {
+    assert(rule instanceof Term);
     switch (true) {
       case rule instanceof Apply: {
         return rule;
@@ -177,6 +189,8 @@ function simplify(rules) {
 }
 
 function merge(a, b) {
+  assert(a instanceof Term);
+  assert(b instanceof Term);
   if (!(a.constraint instanceof None) || !(b.constraint instanceof None)) {
     return null;
   }

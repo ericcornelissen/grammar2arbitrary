@@ -2,7 +2,7 @@
 
 import assert from "node:assert";
 
-import { None, Not } from "./constraints.js";
+import { Constraint, None, Not } from "./constraints.js";
 import {
   Apply,
   OneOf,
@@ -10,16 +10,19 @@ import {
   Range,
   Repeat,
   Sequence,
+  Term,
   Terminal,
 } from "./terms.js";
 
 export function toArbitrary(rule) {
+  assert(rule instanceof Term);
   const arbitrary = ruleToArbitrary(rule);
   const constraint = constraintToArbitrary(rule.constraint);
   return `${arbitrary}${constraint}`;
 }
 
 function ruleToArbitrary(rule) {
+  assert(rule instanceof Term);
   switch (true) {
     case rule instanceof Apply: {
       const identifier = rule.identifier;
@@ -69,6 +72,7 @@ function ruleToArbitrary(rule) {
 }
 
 function constraintToArbitrary(constraint) {
+  assert(constraint instanceof Constraint);
   switch (true) {
     case constraint instanceof None: {
       return "";
@@ -85,6 +89,7 @@ function constraintToArbitrary(constraint) {
 }
 
 function escapeTerminal(term) {
+  assert(typeof term === "string");
   return term
     .replaceAll(/(["\\])/g, "\\$1")
     .replaceAll(/\n/g, "\\n")

@@ -17,6 +17,7 @@ import {
 } from "./terms.js";
 
 export function ohm2arbitrary(raw) {
+  assert(typeof raw === "string" || raw instanceof Buffer);
   const grammar = ohm.grammar(raw);
 
   const rules = new Map();
@@ -29,12 +30,16 @@ export function ohm2arbitrary(raw) {
 }
 
 function processRule(rule) {
+  assert(typeof rule === "object");
+  assert(Object.hasOwn(rule, "body"));
+  assert(Object.hasOwn(rule, "description"));
   const term = ohmTermToAbstractTerm(rule.body);
   const constraint = parseConstraint(rule.description);
   return term.withConstraint(constraint);
 }
 
 function ohmTermToAbstractTerm(term) {
+  assert(term instanceof ohm.pexprs.PExpr);
   switch (true) {
     case term instanceof ohm.pexprs.Alt: {
       return new OneOf(term.terms.map(ohmTermToAbstractTerm));
@@ -57,7 +62,7 @@ function ohmTermToAbstractTerm(term) {
       return new Repeat(ohmTermToAbstractTerm(term.expr), { min: 1 });
     }
     case term instanceof ohm.pexprs.Range: {
-      // `term.from.length == 1` and `term.to.length == 1` are enforced by Ohm
+      assert(term.from.length === 1 && term.to.length === 1);
 
       const start = term.from.charCodeAt(0);
       const end = term.to.charCodeAt(0);
@@ -87,6 +92,7 @@ function ohmTermToAbstractTerm(term) {
 }
 
 function parseConstraint(raw) {
+  assert(typeof raw === "string" || raw === null || raw === undefined);
   switch (true) {
     case /^NOT /.test(raw): {
       const exclude = raw.replace(/^NOT\s+/, "");
