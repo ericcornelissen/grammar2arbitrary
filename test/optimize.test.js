@@ -135,6 +135,22 @@ suite("optimize", () => {
         ],
       ]),
     },
+    "OneOf one-or-more pattern (As = A | A As)": {
+      rules: new Map([
+        [
+          "Digits",
+          new OneOf([
+            new Apply("Digit"),
+            new Sequence([new Apply("Digit"), new Apply("Digits")]),
+          ]),
+        ],
+        ["Digit", new Range(48, 57)],
+      ]),
+      want: new Map([
+        ["Digits", new Repeat(new Apply("Digit"), { min: 1 })],
+        ["Digit", new Range(48, 57)],
+      ]),
+    },
 
     /* Optional */
     "Optional without constraint": {
