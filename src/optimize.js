@@ -84,6 +84,24 @@ function simplify(rules) {
       case rule instanceof OneOf: {
         const constraint = rule.constraint;
         const subjects = rule.options.map(simplify);
+
+        if (
+          subjects.length === 2 &&
+          subjects[0] instanceof Apply &&
+          subjects[1] instanceof Sequence
+        ) {
+          const apply = subjects[0];
+          const sequence = subjects[1].subjects;
+          if (
+            sequence.length === 2 &&
+            sequence[0].equals(apply) &&
+            sequence[1] instanceof Apply &&
+            rule.equals(rules.get(sequence[1].identifier))
+          ) {
+            return new Repeat(apply, { min: 1 }).withConstraint(constraint);
+          }
+        }
+
         return new OneOf(subjects).withConstraint(constraint);
       }
       case rule instanceof Optional: {
