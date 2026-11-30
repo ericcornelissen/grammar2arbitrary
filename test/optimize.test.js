@@ -21,184 +21,305 @@ suite("optimize", () => {
   const testdata = {
     /* Apply */
     "Apply without constraint": {
-      term: new Apply("Foobar"),
-      want: new Apply("Foobar"),
+      rules: new Map([["Foo", new Apply("Bar")]]),
+      want: new Map([["Foo", new Apply("Bar")]]),
     },
     "Apply with constraint": {
-      term: new Apply("Foo").withConstraint(new Not(["bar"])),
-      want: new Apply("Foo").withConstraint(new Not(["bar"])),
+      rules: new Map([
+        ["Foo", new Apply("Bar").withConstraint(new Not(["baz"]))],
+      ]),
+      want: new Map([
+        ["Foo", new Apply("Bar").withConstraint(new Not(["baz"]))],
+      ]),
     },
 
     /* External */
     "External without constraint": {
-      term: new External(42),
-      want: new External(42),
+      rules: new Map([["Answer", new External(42)]]),
+      want: new Map([["Answer", new External(42)]]),
     },
     "External with constraint": {
-      term: new External(67).withConstraint(new Not(["bar"])),
-      want: new External(67).withConstraint(new Not(["bar"])),
+      rules: new Map([
+        ["Six", new External(7).withConstraint(new Not(["foobar"]))],
+      ]),
+      want: new Map([
+        ["Six", new External(7).withConstraint(new Not(["foobar"]))],
+      ]),
     },
 
     /* OneOf */
     "OneOf without constraint": {
-      term: new OneOf([new Apply("Foo"), new Apply("Bar")]),
-      want: new OneOf([new Apply("Foo"), new Apply("Bar")]),
+      rules: new Map([
+        ["Foo", new OneOf([new Apply("Bar"), new Apply("Baz")])],
+      ]),
+      want: new Map([["Foo", new OneOf([new Apply("Bar"), new Apply("Baz")])]]),
     },
     "OneOf with constraint": {
-      term: new OneOf([new Apply("Foo"), new Apply("Bar")]).withConstraint(
-        new Not(["y"]),
-      ),
-      want: new OneOf([new Apply("Foo"), new Apply("Bar")]).withConstraint(
-        new Not(["y"]),
-      ),
+      rules: new Map([
+        [
+          "Foo",
+          new OneOf([new Apply("Bar"), new Apply("Baz")]).withConstraint(
+            new Not(["foobar"]),
+          ),
+        ],
+      ]),
+      want: new Map([
+        [
+          "Foo",
+          new OneOf([new Apply("Bar"), new Apply("Baz")]).withConstraint(
+            new Not(["foobar"]),
+          ),
+        ],
+      ]),
     },
     "OneOf with an optimizable child": {
-      term: new OneOf([
-        new Apply("Foobar"),
-        new Sequence([new Terminal("foo"), new Terminal("bar")]),
+      rules: new Map([
+        [
+          "Foo",
+          new OneOf([
+            new Apply("Bar"),
+            new Sequence([new Terminal("foo"), new Terminal("bar")]),
+          ]),
+        ],
       ]),
-      want: new OneOf([new Apply("Foobar"), new Terminal("foobar")]),
+      want: new Map([
+        ["Foo", new OneOf([new Apply("Bar"), new Terminal("foobar")])],
+      ]),
     },
     "OneOf with multiple optimizable children": {
-      term: new OneOf([
-        new Sequence([new Terminal("foo"), new Terminal("bar")]),
-        new Sequence([new Terminal("Hello "), new Terminal("world!")]),
+      rules: new Map([
+        [
+          "Foo",
+          new OneOf([
+            new Sequence([new Terminal("foo"), new Terminal("bar")]),
+            new Sequence([new Terminal("Hello "), new Terminal("world!")]),
+          ]),
+        ],
       ]),
-      want: new OneOf([new Terminal("foobar"), new Terminal("Hello world!")]),
+      want: new Map([
+        [
+          "Foo",
+          new OneOf([new Terminal("foobar"), new Terminal("Hello world!")]),
+        ],
+      ]),
     },
 
     /* Optional */
     "Optional without constraint": {
-      term: new Optional(new Terminal("foobar")),
-      want: new Optional(new Terminal("foobar")),
+      rules: new Map([["Foo", new Optional(new Terminal("bar"))]]),
+      want: new Map([["Foo", new Optional(new Terminal("bar"))]]),
     },
     "Optional with constraint": {
-      term: new Optional(new Terminal("foo")).withConstraint(new Not(["bar"])),
-      want: new Optional(new Terminal("foo")).withConstraint(new Not(["bar"])),
+      rules: new Map([
+        [
+          "Foo",
+          new Optional(new Terminal("bar")).withConstraint(new Not(["baz"])),
+        ],
+      ]),
+      want: new Map([
+        [
+          "Foo",
+          new Optional(new Terminal("bar")).withConstraint(new Not(["baz"])),
+        ],
+      ]),
     },
     "Optional with optimizable child": {
-      term: new Optional(
-        new Sequence([new Terminal("foo"), new Terminal("bar")]),
-      ),
-      want: new Optional(new Terminal("foobar")),
+      rules: new Map([
+        [
+          "Foo",
+          new Optional(
+            new Sequence([new Terminal("bar"), new Terminal("baz")]),
+          ),
+        ],
+      ]),
+      want: new Map([["Foo", new Optional(new Terminal("barbaz"))]]),
     },
     "Optional of Optional": {
-      term: new Optional(new Optional(new Terminal("foobar"))),
-      want: new Optional(new Terminal("foobar")),
+      rules: new Map([
+        ["Foo", new Optional(new Optional(new Terminal("bar")))],
+      ]),
+      want: new Map([["Foo", new Optional(new Terminal("bar"))]]),
     },
 
     /* Range */
     "Range without constraint": {
-      term: new Range(3, 14),
-      want: new Range(3, 14),
+      rules: new Map([["Foo", new Range(3, 14)]]),
+      want: new Map([["Foo", new Range(3, 14)]]),
     },
     "Range with constraint": {
-      term: new Range(3, 14).withConstraint(new Not(["a"])),
-      want: new Range(3, 14).withConstraint(new Not(["a"])),
+      rules: new Map([
+        ["Foo", new Range(3, 14).withConstraint(new Not(["bar"]))],
+      ]),
+      want: new Map([
+        ["Foo", new Range(3, 14).withConstraint(new Not(["bar"]))],
+      ]),
     },
 
     /* Repeat */
     "Repeat without constraint": {
-      term: new Repeat(new Terminal("x"), { min: 1 }),
-      want: new Repeat(new Terminal("x"), { min: 1 }),
+      rules: new Map([["Foo", new Repeat(new Terminal("bar"), { min: 1 })]]),
+      want: new Map([["Foo", new Repeat(new Terminal("bar"), { min: 1 })]]),
     },
     "Repeat with constraint": {
-      term: new Repeat(new Terminal("x"), { min: 1 }).withConstraint(
-        new Not(["y"]),
-      ),
-      want: new Repeat(new Terminal("x"), { min: 1 }).withConstraint(
-        new Not(["y"]),
-      ),
+      rules: new Map([
+        [
+          "Foo",
+          new Repeat(new Terminal("bar"), { min: 1 }).withConstraint(
+            new Not(["baz"]),
+          ),
+        ],
+      ]),
+      want: new Map([
+        [
+          "Foo",
+          new Repeat(new Terminal("bar"), { min: 1 }).withConstraint(
+            new Not(["baz"]),
+          ),
+        ],
+      ]),
     },
     "Repeat with optimizable child": {
-      term: new Repeat(
-        new Sequence([new Terminal("foo"), new Terminal("bar")]),
-        { min: 1 },
-      ),
-      want: new Repeat(new Terminal("foobar"), { min: 1 }),
+      rules: new Map([
+        [
+          "Foo",
+          new Repeat(new Sequence([new Terminal("bar"), new Terminal("baz")]), {
+            min: 1,
+          }),
+        ],
+      ]),
+      want: new Map([["Foo", new Repeat(new Terminal("barbaz"), { min: 1 })]]),
     },
 
     /* Sequence */
     "Sequence of one": {
-      term: new Sequence([new Terminal("foobar")]),
-      want: new Terminal("foobar"),
+      rules: new Map([["Foo", new Sequence([new Terminal("bar")])]]),
+      want: new Map([["Foo", new Terminal("bar")]]),
     },
     "Sequence of sequence of one": {
-      term: new Sequence([new Sequence([new Terminal("foobar")])]),
-      want: new Terminal("foobar"),
+      rules: new Map([
+        ["Foo", new Sequence([new Sequence([new Terminal("bar")])])],
+      ]),
+      want: new Map([["Foo", new Terminal("bar")]]),
     },
     "Sequence of terminals": {
-      term: new Sequence([
-        new Terminal("Goodbye"),
-        new Terminal(" cruel "),
-        new Terminal("world"),
+      rules: new Map([
+        [
+          "Foobar",
+          new Sequence([
+            new Terminal("Goodbye"),
+            new Terminal(" cruel "),
+            new Terminal("world"),
+          ]),
+        ],
       ]),
-      want: new Terminal("Goodbye cruel world"),
+      want: new Map([["Foobar", new Terminal("Goodbye cruel world")]]),
     },
     "Sequence of repetitions": {
-      term: new Sequence([
-        new Repeat(new Terminal("foobar"), { min: 0 }),
-        new Repeat(new Terminal("foobar"), { min: 1 }),
+      rules: new Map([
+        [
+          "Foo",
+          new Sequence([
+            new Repeat(new Terminal("bar"), { min: 0 }),
+            new Repeat(new Terminal("bar"), { min: 1 }),
+          ]),
+        ],
       ]),
-      want: new Repeat(new Terminal("foobar"), { min: 1 }),
+      want: new Map([["Foo", new Repeat(new Terminal("bar"), { min: 1 })]]),
     },
     "Sequence of sequences": {
-      term: new Sequence([
-        new Sequence([new Apply("ruleFoo"), new Apply("ruleBar")]),
-        new Sequence([new Terminal("Hello"), new Terminal(" world!")]),
+      rules: new Map([
+        [
+          "Foo",
+          new Sequence([
+            new Sequence([new Apply("Bar"), new Apply("Baz")]),
+            new Sequence([new Terminal("Hello"), new Terminal(" world!")]),
+          ]),
+        ],
       ]),
-      want: new Sequence([
-        new Apply("ruleFoo"),
-        new Apply("ruleBar"),
-        new Terminal("Hello world!"),
+      want: new Map([
+        [
+          "Foo",
+          new Sequence([
+            new Apply("Bar"),
+            new Apply("Baz"),
+            new Terminal("Hello world!"),
+          ]),
+        ],
       ]),
     },
     "Sequence of constrained and unconstrained repetition": {
-      term: new Sequence([
-        new Repeat(new Terminal("a"), { min: 0 }).withConstraint(
-          new Not(["a"]),
-        ),
-        new Repeat(new Terminal("a"), { min: 1 }),
+      rules: new Map([
+        [
+          "Foobar",
+          new Sequence([
+            new Repeat(new Terminal("a"), { min: 0 }).withConstraint(
+              new Not(["a"]),
+            ),
+            new Repeat(new Terminal("a"), { min: 1 }),
+          ]),
+        ],
       ]),
-      want: new Sequence([
-        new Repeat(new Terminal("a"), { min: 0 }).withConstraint(
-          new Not(["a"]),
-        ),
-        new Repeat(new Terminal("a"), { min: 1 }),
+      want: new Map([
+        [
+          "Foobar",
+          new Sequence([
+            new Repeat(new Terminal("a"), { min: 0 }).withConstraint(
+              new Not(["a"]),
+            ),
+            new Repeat(new Terminal("a"), { min: 1 }),
+          ]),
+        ],
       ]),
     },
     "Sequence of unconstrained and constrained repetition": {
-      term: new Sequence([
-        new Repeat(new Terminal("a"), { min: 0 }),
-        new Repeat(new Terminal("a"), { min: 1 }).withConstraint(
-          new Not(["aa"]),
-        ),
+      rules: new Map([
+        [
+          "Foobar",
+          new Sequence([
+            new Repeat(new Terminal("a"), { min: 0 }),
+            new Repeat(new Terminal("a"), { min: 1 }).withConstraint(
+              new Not(["aa"]),
+            ),
+          ]),
+        ],
       ]),
-      want: new Sequence([
-        new Repeat(new Terminal("a"), { min: 0 }),
-        new Repeat(new Terminal("a"), { min: 1 }).withConstraint(
-          new Not(["aa"]),
-        ),
+      want: new Map([
+        [
+          "Foobar",
+          new Sequence([
+            new Repeat(new Terminal("a"), { min: 0 }),
+            new Repeat(new Terminal("a"), { min: 1 }).withConstraint(
+              new Not(["aa"]),
+            ),
+          ]),
+        ],
       ]),
     },
 
     /* Terminal */
     "Terminal without constraint": {
-      term: new Terminal("foobar"),
-      want: new Terminal("foobar"),
+      rules: new Map([["Foo", new Terminal("bar")]]),
+      want: new Map([["Foo", new Terminal("bar")]]),
     },
     "Terminal with constraint": {
-      term: new Terminal("foo").withConstraint(new Not(["bar"])),
-      want: new Terminal("foo").withConstraint(new Not(["bar"])),
+      rules: new Map([
+        ["Foo", new Terminal("bar").withConstraint(new Not(["baz"]))],
+      ]),
+      want: new Map([
+        ["Foo", new Terminal("bar").withConstraint(new Not(["baz"]))],
+      ]),
     },
   };
 
   for (const [name, testcase] of Object.entries(testdata)) {
     test(name, () => {
-      const { term, want } = testcase;
+      const { rules, want } = testcase;
 
-      const got = optimize(term);
-      assert.ok(got.equals(want));
+      const got = optimize(rules);
+      assert.deepEqual(got.keys(), want.keys());
+      for (const [name, rule] of got.entries()) {
+        assert.ok(rule.equals(want.get(name)));
+      }
     });
   }
 });

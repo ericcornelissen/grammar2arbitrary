@@ -14,7 +14,17 @@ import {
   Terminal,
 } from "./terms.js";
 
-export function optimize(rule) {
+export function optimize(rules) {
+  const result = new Map();
+  for (const [name, rule] of rules.entries()) {
+    const optimized = simplify(rule);
+    result.set(name, optimized);
+  }
+
+  return result;
+}
+
+function simplify(rule) {
   switch (true) {
     case rule instanceof Apply: {
       return rule;
@@ -24,7 +34,7 @@ export function optimize(rule) {
     }
     case rule instanceof OneOf: {
       const constraint = rule.constraint;
-      const subjects = rule.options.map((option) => optimize(option));
+      const subjects = rule.options.map(simplify);
       return new OneOf(subjects).withConstraint(constraint);
     }
     case rule instanceof Optional: {
@@ -34,7 +44,7 @@ export function optimize(rule) {
       while (subject instanceof Optional) {
         subject = subject.option;
       }
-      subject = optimize(subject);
+      subject = simplify(subject);
 
       return new Optional(subject).withConstraint(constraint);
     }
@@ -44,12 +54,12 @@ export function optimize(rule) {
     case rule instanceof Repeat: {
       const constraint = rule.constraint;
       const parameters = rule.parameters;
-      const subject = optimize(rule.subject);
+      const subject = simplify(rule.subject);
       return new Repeat(subject, parameters).withConstraint(constraint);
     }
     case rule instanceof Sequence: {
       if (rule.subjects.length === 1) {
-        return optimize(rule.subjects[0]);
+        return simplify(rule.subjects[0]);
       }
 
       const flattened = [];
@@ -81,7 +91,7 @@ export function optimize(rule) {
       if (rule.equals(optimized)) {
         return rule;
       } else {
-        return optimize(optimized);
+        return simplify(optimized);
       }
     }
     case rule instanceof Terminal: {
