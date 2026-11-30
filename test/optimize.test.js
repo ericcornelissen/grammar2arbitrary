@@ -21,15 +21,35 @@ suite("optimize", () => {
   const testdata = {
     /* Apply */
     "Apply without constraint": {
-      rules: new Map([["Foo", new Apply("Bar")]]),
-      want: new Map([["Foo", new Apply("Bar")]]),
+      rules: new Map([
+        ["Foo", new Apply("Bar")],
+        ["Bar", new Terminal("baz")],
+      ]),
+      want: new Map([
+        ["Foo", new Apply("Bar")],
+        ["Bar", new Terminal("baz")],
+      ]),
     },
     "Apply with constraint": {
       rules: new Map([
         ["Foo", new Apply("Bar").withConstraint(new Not(["baz"]))],
+        ["Bar", new Terminal("baz")],
       ]),
       want: new Map([
         ["Foo", new Apply("Bar").withConstraint(new Not(["baz"]))],
+        ["Bar", new Terminal("baz")],
+      ]),
+    },
+    "Apply with flattening": {
+      rules: new Map([
+        ["Foo", new Apply("Bar")],
+        ["Bar", new Apply("Baz")],
+        ["Baz", new Terminal("foobar")],
+      ]),
+      want: new Map([
+        ["Foo", new Apply("Baz")],
+        ["Bar", new Apply("Baz")],
+        ["Baz", new Terminal("foobar")],
       ]),
     },
 
@@ -51,8 +71,14 @@ suite("optimize", () => {
     "OneOf without constraint": {
       rules: new Map([
         ["Foo", new OneOf([new Apply("Bar"), new Apply("Baz")])],
+        ["Bar", new Terminal("bar")],
+        ["Baz", new Terminal("baz")],
       ]),
-      want: new Map([["Foo", new OneOf([new Apply("Bar"), new Apply("Baz")])]]),
+      want: new Map([
+        ["Foo", new OneOf([new Apply("Bar"), new Apply("Baz")])],
+        ["Bar", new Terminal("bar")],
+        ["Baz", new Terminal("baz")],
+      ]),
     },
     "OneOf with constraint": {
       rules: new Map([
@@ -62,6 +88,8 @@ suite("optimize", () => {
             new Not(["foobar"]),
           ),
         ],
+        ["Bar", new Terminal("bar")],
+        ["Baz", new Terminal("baz")],
       ]),
       want: new Map([
         [
@@ -70,6 +98,8 @@ suite("optimize", () => {
             new Not(["foobar"]),
           ),
         ],
+        ["Bar", new Terminal("bar")],
+        ["Baz", new Terminal("baz")],
       ]),
     },
     "OneOf with an optimizable child": {
@@ -81,9 +111,11 @@ suite("optimize", () => {
             new Sequence([new Terminal("foo"), new Terminal("bar")]),
           ]),
         ],
+        ["Bar", new Terminal("bar")],
       ]),
       want: new Map([
         ["Foo", new OneOf([new Apply("Bar"), new Terminal("foobar")])],
+        ["Bar", new Terminal("bar")],
       ]),
     },
     "OneOf with multiple optimizable children": {
@@ -235,6 +267,8 @@ suite("optimize", () => {
             new Sequence([new Terminal("Hello"), new Terminal(" world!")]),
           ]),
         ],
+        ["Bar", new Terminal("bar")],
+        ["Baz", new Terminal("baz")],
       ]),
       want: new Map([
         [
@@ -245,6 +279,8 @@ suite("optimize", () => {
             new Terminal("Hello world!"),
           ]),
         ],
+        ["Bar", new Terminal("bar")],
+        ["Baz", new Terminal("baz")],
       ]),
     },
     "Sequence of constrained and unconstrained repetition": {
