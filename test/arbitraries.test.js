@@ -98,25 +98,25 @@ suite("toArbitrary", () => {
     },
     "0-or-more of terminals": {
       term: new Repeat(new Terminal("foobar"), { min: 0 }),
-      want: `fc.string({unit:fc.constant("foobar"),minLength:0})`,
+      want: `fc.array(fc.constant("foobar"),{minLength:0}).map(array=>array.join(""))`,
     },
     "0-or-more of rule applications": {
       term: new Repeat(new Apply("ruleFoo"), { min: 0 }),
-      want: `fc.string({unit:tie("ruleFoo"),minLength:0})`,
+      want: `fc.array(tie("ruleFoo"),{minLength:0}).map(array=>array.join(""))`,
     },
     "1-or-more of terminal": {
       term: new Repeat(new Terminal("foobar"), { min: 1 }),
-      want: `fc.string({unit:fc.constant("foobar"),minLength:1})`,
+      want: `fc.array(fc.constant("foobar"),{minLength:1}).map(array=>array.join(""))`,
     },
     "1-or-more of terminal": {
       term: new Repeat(new Apply("ruleBar"), { min: 1 }),
-      want: `fc.string({unit:tie("ruleBar"),minLength:1})`,
+      want: `fc.array(tie("ruleBar"),{minLength:1}).map(array=>array.join(""))`,
     },
     "with constraint": {
       term: new Repeat(new Terminal("a"), { min: 0 }).withConstraint(
         new Not(["aa"]),
       ),
-      want: `fc.string({unit:fc.constant("a"),minLength:0}).filter(string=>!["aa"].includes(string))`,
+      want: `fc.array(fc.constant("a"),{minLength:0}).map(array=>array.join("")).filter(string=>!["aa"].includes(string))`,
     },
     "with nested constraint": {
       term: new Optional(
@@ -124,7 +124,7 @@ suite("toArbitrary", () => {
           new Not(["aa"]),
         ),
       ),
-      want: `fc.option(fc.string({unit:fc.constant("a"),minLength:0}).filter(string=>!["aa"].includes(string)),{nil:""})`,
+      want: `fc.option(fc.array(fc.constant("a"),{minLength:0}).map(array=>array.join("")).filter(string=>!["aa"].includes(string)),{nil:""})`,
     },
   };
 
