@@ -2,5 +2,4 @@
 
 node_modules/
 testdata/*.js
-dist.js
 npm-debug.log*
