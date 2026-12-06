@@ -3,12 +3,14 @@
 import { toArbitrary } from "./arbitraries.js";
 import { ohm2arbitrary } from "./ohm.js";
 import { optimize } from "./optimize.js";
+import { prune } from "./prune.js";
 import { External } from "./terms.js";
 
 export function grammer2arbitrary({ baseRules, exportName, raw }) {
   let rules = parseGrammar(raw);
   validate({ baseRules, rules });
   rules = optimize(rules);
+  rules = prune({ baseRules, rules });
   const code = generateSourceCode({ baseRules, exportName, rules });
   return code;
 }

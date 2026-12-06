@@ -372,6 +372,9 @@ suite("optimize", () => {
       for (const [name, rule] of got.entries()) {
         assert.ok(rule.equals(want.get(name)));
       }
+      for (const [name, rule] of want.entries()) {
+        assert.ok(rule.equals(got.get(name)));
+      }
     });
   }
 });
