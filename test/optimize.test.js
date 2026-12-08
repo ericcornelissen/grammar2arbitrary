@@ -307,8 +307,8 @@ suite("optimize", () => {
             new Sequence([new Terminal("Hello"), new Terminal(" world!")]),
           ]),
         ],
-        ["Bar", new Terminal("bar")],
-        ["Baz", new Terminal("baz")],
+        ["Bar", new Range(3, 14)],
+        ["Baz", new Range(6, 7)],
       ]),
       want: new Map([
         [
@@ -319,8 +319,8 @@ suite("optimize", () => {
             new Terminal("Hello world!"),
           ]),
         ],
-        ["Bar", new Terminal("bar")],
-        ["Baz", new Terminal("baz")],
+        ["Bar", new Range(3, 14)],
+        ["Baz", new Range(6, 7)],
       ]),
     },
     "Sequence of one with constraint": {
@@ -429,6 +429,26 @@ suite("optimize", () => {
             ),
           ]),
         ],
+      ]),
+    },
+    "Sequence of apply of terminal followed by terminal": {
+      rules: new Map([
+        ["Foobar", new Sequence([new Apply("Foo"), new Terminal("bar")])],
+        ["Foo", new Terminal("foo")],
+      ]),
+      want: new Map([
+        ["Foobar", new Terminal("foobar")],
+        ["Foo", new Terminal("foo")],
+      ]),
+    },
+    "Sequence of apply of sequence followed by terminal": {
+      rules: new Map([
+        ["Foobar", new Sequence([new Apply("Pre"), new Terminal("alakazam")])],
+        ["Pre", new Sequence([new Terminal("abra"), new Terminal("kadabra")])],
+      ]),
+      want: new Map([
+        ["Foobar", new Terminal("abrakadabraalakazam")],
+        ["Pre", new Terminal("abrakadabra")],
       ]),
     },
 
