@@ -137,8 +137,9 @@ function simplify(rules) {
         return new Repeat(subject, parameters).withConstraint(constraint);
       }
       case rule instanceof Sequence: {
+        const constraint = rule.constraint;
         if (rule.subjects.length === 1) {
-          return simplify(rule.subjects[0]);
+          return simplify(rule.subjects[0]).withConstraint(constraint);
         }
 
         const flattened = [];
@@ -166,7 +167,7 @@ function simplify(rules) {
         }
         subjects.push(current);
 
-        const optimized = new Sequence(subjects);
+        const optimized = new Sequence(subjects).withConstraint(constraint);
         if (rule.equals(optimized)) {
           return rule;
         } else {

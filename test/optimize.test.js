@@ -182,9 +182,15 @@ suite("optimize", () => {
       ]),
       want: new Map([["Foo", new Optional(new Terminal("barbaz"))]]),
     },
-    "Optional of Optional": {
+    "Optional of optional": {
       rules: new Map([
         ["Foo", new Optional(new Optional(new Terminal("bar")))],
+      ]),
+      want: new Map([["Foo", new Optional(new Terminal("bar"))]]),
+    },
+    "Optional of optional of optional": {
+      rules: new Map([
+        ["Foo", new Optional(new Optional(new Optional(new Terminal("bar"))))],
       ]),
       want: new Map([["Foo", new Optional(new Terminal("bar"))]]),
     },
@@ -236,6 +242,24 @@ suite("optimize", () => {
         ],
       ]),
       want: new Map([["Foo", new Repeat(new Terminal("barbaz"), { min: 1 })]]),
+    },
+    "Repeat with optimizable child and constraint": {
+      rules: new Map([
+        [
+          "Foo",
+          new Repeat(new Sequence([new Terminal("bar"), new Terminal("baz")]), {
+            min: 1,
+          }).withConstraint(new Not(["baz"])),
+        ],
+      ]),
+      want: new Map([
+        [
+          "Foo",
+          new Repeat(new Terminal("barbaz"), { min: 1 }).withConstraint(
+            new Not(["baz"]),
+          ),
+        ],
+      ]),
     },
 
     /* Sequence */
@@ -298,6 +322,66 @@ suite("optimize", () => {
         ["Bar", new Terminal("bar")],
         ["Baz", new Terminal("baz")],
       ]),
+    },
+    "Sequence of one with constraint": {
+      rules: new Map([
+        [
+          "Foo",
+          new Sequence([new Terminal("bar")]).withConstraint(new Not(["baz"])),
+        ],
+      ]),
+      want: new Map([
+        ["Foo", new Terminal("bar").withConstraint(new Not(["baz"]))],
+      ]),
+    },
+    "Sequence of multiple with constraint": {
+      rules: new Map([
+        [
+          "Foo",
+          new Sequence([new Range(3, 14), new Range(6, 7)]).withConstraint(
+            new Not(["baz"]),
+          ),
+        ],
+      ]),
+      want: new Map([
+        [
+          "Foo",
+          new Sequence([new Range(3, 14), new Range(6, 7)]).withConstraint(
+            new Not(["baz"]),
+          ),
+        ],
+      ]),
+    },
+    "Sequence of optimizable with constraint": {
+      rules: new Map([
+        [
+          "Foo",
+          new Sequence([
+            new Terminal("foo"),
+            new Terminal("bar"),
+          ]).withConstraint(new Not(["baz"])),
+        ],
+      ]),
+      want: new Map([
+        ["Foo", new Terminal("foobar").withConstraint(new Not(["baz"]))],
+      ]),
+    },
+    "Sequence of sequence of sequence": {
+      rules: new Map([
+        [
+          "Foobar",
+          new Sequence([
+            new Terminal("a"),
+            new Sequence([
+              new Terminal("b"),
+              new Sequence([new Terminal("c")]),
+              new Terminal("d"),
+            ]),
+            new Terminal("e"),
+          ]),
+        ],
+      ]),
+      want: new Map([["Foobar", new Terminal("abcde")]]),
     },
     "Sequence of constrained and unconstrained repetition": {
       rules: new Map([
