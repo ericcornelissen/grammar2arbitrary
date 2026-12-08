@@ -155,7 +155,13 @@ function simplify(rules) {
         let [previous, current] = [];
         for (current of flattened) {
           if (previous) {
-            const merged = merge(previous, current);
+            let merged;
+            if (previous instanceof Apply) {
+              merged = merge(simplify(rules.get(previous.identifier)), current);
+            } else {
+              merged = merge(previous, current);
+            }
+
             if (merged) {
               current = merged;
             } else {
