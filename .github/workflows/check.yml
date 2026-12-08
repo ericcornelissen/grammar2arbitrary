@@ -8,6 +8,25 @@ on:
 permissions: read-all
 
 jobs:
+  canary:
+    name: canary
+    runs-on: ubuntu-26.04
+    needs:
+      - test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          cache: npm
+          node-version-file: .nvmrc
+      - name: Install dependencies
+        run: npm clean-install
+      - name: Canary tests
+        run: npm run canary-test
   check:
     name: ${{ matrix.what }}
     runs-on: ubuntu-26.04

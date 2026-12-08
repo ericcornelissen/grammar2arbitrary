@@ -8,7 +8,19 @@ import { exit } from "node:process";
 import { join } from "node:path";
 
 const canaryDir = await mkdtemp(join(tmpdir(), "canary-"));
-const subject = "https://gitlab.com/ericcornelissen/arbitrary-bash.git";
+
+const testCases = [
+  {
+    name: "arbitrary-bash",
+    url: "https://gitlab.com/ericcornelissen/arbitrary-bash.git",
+    cmd: "node --test --test-name-pattern='syntax' test.js",
+  },
+  {
+    name: "arbitrary-javascript",
+    url: "https://gitlab.com/ericcornelissen/arbitrary-javascript.git",
+    cmd: "node --test --test-name-pattern='syntax' main.test.js",
+  },
+];
 
 function execCanary(command) {
   execSync(command, { cwd: canaryDir, stdio: "inherit" });
@@ -18,22 +30,32 @@ function execHere(command) {
   execSync(command, { cwd: import.meta.dirname, stdio: "inherit" });
 }
 
-let didError;
-try {
-  execHere(`git clone ${subject} ${canaryDir}`);
-  execCanary("npm clean-install");
-  execCanary("npm run test");
-  execHere("npm link");
-  execCanary("npm link @ericcornelissen/grammar2arbitrary");
-  execCanary("npm run test");
-} catch {
-  didError = true;
-} finally {
-  await rm(canaryDir, { recursive: true, force: true });
+async function test(subject, cmd) {
+  let didError;
+  try {
+    execHere(`git clone ${subject} ${canaryDir}`);
+    execCanary("npm clean-install");
+    execCanary("timeout 5s npm run build");
+    execCanary(`timeout 5s ${cmd}`);
+    execHere("npm link");
+    execCanary("npm link @ericcornelissen/grammar2arbitrary");
+    execCanary("timeout 5s npm run build");
+    execCanary(`timeout 5s ${cmd}`);
+  } catch {
+    didError = true;
+  } finally {
+    await rm(canaryDir, { recursive: true, force: true });
+  }
+
+  return didError;
 }
 
-if (didError) {
-  exit(1);
-} else {
-  console.log("Ok");
+for (const { name, cmd, url } of testCases) {
+  console.log("===", name, "===");
+  if (await test(url, cmd)) {
+    console.log("===", name, "| FAILURE ===");
+    exit(1);
+  } else {
+    console.log("===", name, "| SUCCESS ===");
+  }
 }
