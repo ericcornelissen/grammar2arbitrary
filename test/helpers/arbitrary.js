@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import * as fc from "fast-check";
+
+import {
+  Apply,
+  External,
+  OneOf,
+  Optional,
+  Range,
+  Repeat,
+  Sequence,
+  Terminal,
+} from "../../src/terms.js";
+
+export function term() {
+  const TERM = "Term";
+
+  const APPLY = "Apply";
+  const EXTERNAL = "External";
+  const ONE_OF = "OneOf";
+  const OPTIONAL = "Optional";
+  const RANGE = "Range";
+  const REPEAT = "Repeat";
+  const SEQUENCE = "Sequence";
+  const TERMINAL = "Terminal";
+
+  return fc.letrec((tie) => ({
+    [TERM]: fc.oneof(
+      tie(APPLY),
+      tie(EXTERNAL),
+      tie(ONE_OF),
+      tie(OPTIONAL),
+      tie(RANGE),
+      tie(REPEAT),
+      tie(SEQUENCE),
+      tie(TERMINAL),
+    ),
+
+    [APPLY]: fc.string().map((identifier) => new Apply(identifier)),
+    [EXTERNAL]: fc.integer().map((identifier) => new External(identifier)),
+    [ONE_OF]: fc
+      .array(tie(TERM), { minLength: 1 })
+      .map((options) => new OneOf(options)),
+    [OPTIONAL]: tie(TERM).map((option) => new Optional(option)),
+    [RANGE]: fc
+      .tuple(fc.integer(), fc.integer())
+      .filter(([a, b]) => a !== b)
+      .map(([a, b]) => [Math.min(a, b), Math.max(a, b)])
+      .map(([start, end]) => new Range(start, end)),
+    [REPEAT]: fc
+      .record({
+        subject: tie(TERM),
+        parameters: fc.record({ min: fc.integer() }),
+      })
+      .map(({ subject, parameters }) => new Repeat(subject, parameters)),
+    [SEQUENCE]: fc
+      .array(tie(TERM), { minLength: 1 })
+      .map((subjects) => new Sequence(subjects)),
+    [TERMINAL]: fc.string().map((term) => new Terminal(term)),
+  }))[TERM];
+}
