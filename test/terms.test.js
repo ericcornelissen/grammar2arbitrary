@@ -3,8 +3,11 @@
 import * as assert from "node:assert/strict";
 import { suite, test } from "node:test";
 
-import { None, Not } from "../src/constraints.js";
+import * as fc from "fast-check";
 
+import * as arbitrary from "./helpers/arbitrary.js";
+
+import { None, Not } from "../src/constraints.js";
 import {
   Apply,
   External,
@@ -636,6 +639,18 @@ suite("terms", () => {
         assert.equal(a.equals(b), want);
       });
     }
+
+    test("arbitrary", () => {
+      fc.assert(
+        fc.property(
+          fc.tuple(arbitrary.term(), arbitrary.term()),
+          ([term1, term2]) => {
+            const result = term1.equals(term2);
+            assert.equal(typeof result, "boolean");
+          },
+        ),
+      );
+    });
   });
 
   suite("properties", () => {
