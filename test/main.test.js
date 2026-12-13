@@ -2,15 +2,20 @@
 
 import * as assert from "node:assert/strict";
 import * as fs from "node:fs/promises";
-import { suite, test } from "node:test";
+import { before, suite, test } from "node:test";
 
 import { grammer2arbitrary } from "../src/main.js";
 
-suite("grammer2arbitrary", async () => {
-  const raw = await fs.readFile("./testdata/example.ohm");
+suite("grammer2arbitrary", () => {
   const exportName = "Example";
 
-  test("valid", async () => {
+  let raw;
+
+  before(async () => {
+    raw = await fs.readFile("./testdata/example.ohm");
+  });
+
+  test("valid", () => {
     const baseRules = ["Expression"];
     const exportName = "Example";
 
@@ -19,7 +24,7 @@ suite("grammer2arbitrary", async () => {
     assert.match(script, /tie\("Expression"\)\s*\)/);
   });
 
-  test("invalid", async () => {
+  test("invalid", () => {
     const baseRules = ["not actually rule"];
 
     assert.throws(() => {
