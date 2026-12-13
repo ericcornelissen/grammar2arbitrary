@@ -15,11 +15,20 @@ import {
   Terminal,
 } from "./terms.js";
 
-export function optimize(rules) {
+export function optimize(rules, level) {
   assert(rules instanceof Map);
   assert(rules.keys().every((key) => typeof key === "string"));
   assert(rules.values().every((value) => value instanceof Term));
-  return simplify(flatten(rules));
+  assert(typeof level === "number");
+  assert(level >= 0 && level <= 2);
+  switch (level) {
+    case 0:
+    case 1:
+      return rules;
+    case 2:
+      return simplify(flatten(rules));
+  }
+  assert(false);
 }
 
 function flatten(rules) {
