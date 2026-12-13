@@ -8,6 +8,7 @@ import { grammer2arbitrary } from "../src/main.js";
 
 suite("grammer2arbitrary", () => {
   const exportName = "Example";
+  const level = 2;
 
   let raw;
 
@@ -19,16 +20,33 @@ suite("grammer2arbitrary", () => {
     const baseRules = ["Expression"];
     const exportName = "Example";
 
-    const script = grammer2arbitrary({ baseRules, exportName, raw });
+    const options = { baseRules, exportName, raw, level };
+
+    const script = grammer2arbitrary(options);
     assert.match(script, /export function Example\(/);
     assert.match(script, /tie\("Expression"\)\s*\)/);
   });
 
-  test("invalid", () => {
-    const baseRules = ["not actually rule"];
+  suite("invalid", () => {
+    test("non-existent base rule", () => {
+      const baseRules = ["not actually rule"];
 
-    assert.throws(() => {
-      grammer2arbitrary({ baseRules, exportName, raw });
-    }, /^Error: Not all bases are in the grammar.\n/);
+      const options = { baseRules, exportName, raw, level };
+
+      assert.throws(() => {
+        grammer2arbitrary(options);
+      }, /^Error: Not all bases are in the grammar\.\n/);
+    });
+
+    test("non-existent level", () => {
+      const baseRules = ["Expression"];
+      const level = 67;
+
+      const options = { baseRules, exportName, raw, level };
+
+      assert.throws(() => {
+        grammer2arbitrary(options);
+      }, /^Error: Optimization level must be 0, 1, or 2 \(got 67\)/);
+    });
   });
 });

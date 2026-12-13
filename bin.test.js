@@ -23,6 +23,35 @@ suite("interface", () => {
     assert.equal(stderr, "");
   });
 
+  suite("--optimize", () => {
+    const baseArgs = [
+      "--base",
+      "Expression",
+      "--export",
+      "example",
+      "--inFile",
+      "testdata/example.ohm",
+      "--outFile",
+      "testdata/example.js",
+    ];
+
+    test("invalid, non-number", () => {
+      const { status, stderr } = run([...baseArgs, "--optimize", "eevee"]);
+      assert.equal(status, 1);
+      assert.ok(
+        stderr.includes("Optimization level must be 0, 1, or 2 (got NaN)"),
+      );
+    });
+
+    test("invalid, number", () => {
+      const { status, stderr } = run([...baseArgs, "--optimize", "42"]);
+      assert.equal(status, 1);
+      assert.ok(
+        stderr.includes("Optimization level must be 0, 1, or 2 (got 42)"),
+      );
+    });
+  });
+
   test("unexpected positional", () => {
     const { status, stdout, stderr } = run(["pikachu"]);
     assert.equal(status, 1);

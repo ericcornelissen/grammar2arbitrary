@@ -3,7 +3,12 @@
 import * as assert from "node:assert/strict";
 import { suite, test } from "node:test";
 
+import * as fc from "fast-check";
+
+import * as arbitrary from "./helpers/arbitrary.js";
+
 import { Not } from "../src/constraints.js";
+import { optimize } from "../src/optimize.js";
 import {
   Apply,
   External,
@@ -14,8 +19,6 @@ import {
   Sequence,
   Terminal,
 } from "../src/terms.js";
-
-import { optimize } from "../src/optimize.js";
 
 suite("optimize", () => {
   const testdata = {
@@ -471,14 +474,29 @@ suite("optimize", () => {
     test(name, () => {
       const { rules, want } = testcase;
 
-      const got = optimize(rules);
-      assert.deepEqual(got.keys(), want.keys());
-      assert.ok(
-        got.entries().every(([name, rule]) => rule.equals(want.get(name))),
-      );
-      assert.ok(
-        want.entries().every(([name, rule]) => rule.equals(got.get(name))),
-      );
+      const got = optimize(rules, 2);
+      assert.ok(got.keys().every((key) => got.get(key).equals(want.get(key))));
+      assert.ok(want.keys().every((key) => got.get(key).equals(want.get(key))));
     });
   }
+
+  test("no optimization", () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.tuple(fc.string(), arbitrary.term())),
+        fc.constantFrom(0, 1),
+        (rules, level) => {
+          rules = new Map(rules);
+
+          const got = optimize(rules, level);
+          assert.ok(
+            got.keys().every((key) => got.get(key).equals(rules.get(key))),
+          );
+          assert.ok(
+            rules.keys().every((key) => got.get(key).equals(rules.get(key))),
+          );
+        },
+      ),
+    );
+  });
 });

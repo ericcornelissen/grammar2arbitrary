@@ -19,6 +19,7 @@ const args = parseArgs({
     export: { type: "string", short: "e" },
     help: { type: "boolean" },
     inFile: { type: "string", short: "i" },
+    optimize: { type: "string", short: "O", default: "2" },
     outFile: { type: "string", short: "o" },
     version: { type: "boolean" },
   },
@@ -33,6 +34,7 @@ const {
   export: exportName,
   help,
   inFile,
+  optimize,
   outFile,
   version,
 } = args.values;
@@ -56,6 +58,7 @@ Flags:
                           repeated.
   --export <name>       The name of the exported arbitrary.
   --inFile <file>       The grammar file to read from.
+  --optimize <N>        The level of optimization to apply (0-2).
   --outFile <file>      The JavaScript file to write to.
   --version             Output version information.
 
@@ -68,7 +71,12 @@ https://github.com/ericcornelissen/grammar2arbitrary`);
 
 try {
   const raw = readFileSync(inFile, "utf-8");
-  const arbitrary = grammer2arbitrary({ raw, exportName, baseRules });
+  const arbitrary = grammer2arbitrary({
+    baseRules,
+    exportName,
+    level: Number.parseInt(optimize, 10),
+    raw,
+  });
   const out = `// Generated with ${manifest.name}@${manifest.version}
 
 ${arbitrary}`;

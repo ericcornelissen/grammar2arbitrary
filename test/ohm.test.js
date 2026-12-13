@@ -208,9 +208,11 @@ suite("parseConstraint", () => {
         const { input, want } = testcase;
 
         const got = ohm2arbitrary(input);
-        assert.equal(got.size, want.size);
         assert.ok(
           got.keys().every((key) => got.get(key).equals(want.get(key))),
+        );
+        assert.ok(
+          want.keys().every((key) => got.get(key).equals(want.get(key))),
         );
       });
     }
