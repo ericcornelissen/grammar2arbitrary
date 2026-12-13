@@ -1,4 +1,7 @@
 # Configuration file for git (https://git-scm.com/docs/gitattributes)
 
 * text=auto
+
+# don't diff machine generated files
+actions.lock -diff
 package-lock.json -diff
