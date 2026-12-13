@@ -3,82 +3,119 @@
 import * as assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { rmSync as rm } from "node:fs";
-import { test } from "node:test";
+import { suite, test } from "node:test";
 
 import * as fc from "fast-check";
 
-test("testdata/example.ohm", async () => {
-  rm("testdata/example.js", { force: true });
+suite("interface", () => {
+  test("--help", () => {
+    const { status, stdout, stderr } = run(["--help"]);
+    assert.equal(status, 0);
+    assert.notEqual(stdout, "");
+    assert.equal(stderr, "");
+  });
 
-  const { status } = spawnSync("./bin.js", [
-    "--base",
-    "Expression",
-    "--export",
-    "example",
-    "--inFile",
-    "testdata/example.ohm",
-    "--outFile",
-    "testdata/example.js",
-  ]);
-  assert.equal(status, 0);
+  test("--version", () => {
+    const { status, stdout, stderr } = run(["--version"]);
+    assert.equal(status, 0);
+    assert.match(stdout, /^grammar2arbitrary\s+:\s+v[\d.]+$/m);
+    assert.match(stdout, /^Node.js\s+:\s+v[\d.]+$/m);
+    assert.equal(stderr, "");
+  });
 
-  const { example } = await import("./testdata/example.js");
-  fc.assert(
-    fc.property(example(), (expression) => {
-      assert.equal(typeof eval(expression), "number");
-    }),
-  );
+  test("unexpected positional", () => {
+    const { status, stdout, stderr } = run(["pikachu"]);
+    assert.equal(status, 1);
+    assert.equal(stdout, "");
+    assert.ok(stderr.includes("Unexpected argument 'pikachu'"));
+  });
+
+  test("unknown flag", () => {
+    const { status, stdout, stderr } = run(["--pogchamp"]);
+    assert.equal(status, 1);
+    assert.equal(stdout, "");
+    assert.ok(stderr.includes("Unknown option '--pogchamp'"));
+  });
 });
 
-test("testdata/externals.ohm", async () => {
-  rm("testdata/externals.js", { force: true });
+suite("usage", () => {
+  test("testdata/example.ohm", async () => {
+    rm("testdata/example.js", { force: true });
 
-  const { status } = spawnSync("./bin.js", [
-    "--base",
-    "LocalOrExternal",
-    "--export",
-    "example",
-    "--inFile",
-    "testdata/externals.ohm",
-    "--outFile",
-    "testdata/externals.js",
-  ]);
-  assert.equal(status, 0);
+    const { status } = run([
+      "--base",
+      "Expression",
+      "--export",
+      "example",
+      "--inFile",
+      "testdata/example.ohm",
+      "--outFile",
+      "testdata/example.js",
+    ]);
+    assert.equal(status, 0);
 
-  const opts = {};
-  const externals = {
-    External: fc.constant("baz"),
-  };
+    const { example } = await import("./testdata/example.js");
+    fc.assert(
+      fc.property(example(), (expression) => {
+        assert.equal(typeof eval(expression), "number");
+      }),
+    );
+  });
 
-  const { example } = await import("./testdata/externals.js");
-  fc.assert(
-    fc.property(example(opts, externals), (value) => {
-      assert.ok(["foo", "bar", "baz"].includes(value));
-    }),
-  );
+  test("testdata/externals.ohm", async () => {
+    rm("testdata/externals.js", { force: true });
+
+    const { status } = run([
+      "--base",
+      "LocalOrExternal",
+      "--export",
+      "example",
+      "--inFile",
+      "testdata/externals.ohm",
+      "--outFile",
+      "testdata/externals.js",
+    ]);
+    assert.equal(status, 0);
+
+    const opts = {};
+    const externals = {
+      External: fc.constant("baz"),
+    };
+
+    const { example } = await import("./testdata/externals.js");
+    fc.assert(
+      fc.property(example(opts, externals), (value) => {
+        assert.ok(["foo", "bar", "baz"].includes(value));
+      }),
+    );
+  });
+
+  test("testdata/json.ohm", async () => {
+    rm("testdata/json.js", { force: true });
+
+    const { status } = run([
+      "--base",
+      "Json",
+      "--export",
+      "example",
+      "--inFile",
+      "testdata/json.ohm",
+      "--outFile",
+      "testdata/json.js",
+    ]);
+    assert.equal(status, 0);
+
+    const { example } = await import("./testdata/json.js");
+    fc.assert(
+      fc.property(example(), (value) => {
+        assert.doesNotThrow(() => {
+          JSON.parse(value);
+        });
+      }),
+    );
+  });
 });
 
-test("testdata/json.ohm", async () => {
-  rm("testdata/json.js", { force: true });
-
-  const { status } = spawnSync("./bin.js", [
-    "--base",
-    "Json",
-    "--export",
-    "example",
-    "--inFile",
-    "testdata/json.ohm",
-    "--outFile",
-    "testdata/json.js",
-  ]);
-  assert.equal(status, 0);
-
-  const { example } = await import("./testdata/json.js");
-  fc.assert(
-    fc.property(example(), (value) => {
-      assert.doesNotThrow(() => {
-        JSON.parse(value);
-      });
-    }),
-  );
-});
+function run(args) {
+  return spawnSync("./bin.js", args, { encoding: "utf-8" });
+}
