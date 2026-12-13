@@ -707,12 +707,11 @@ suite("terms", () => {
         "OneOf#constants": {
           subject: new OneOf([new Terminal("foo"), new Terminal("bar")]),
           property: "options",
-          assert: (got) =>
-            assert.ok(
-              got.length === 2 &&
-                got[0].equals(new Terminal("foo")) &&
-                got[1].equals(new Terminal("bar")),
-            ),
+          assert: (got) => {
+            assert.equal(got.length, 2);
+            assert.ok(got[0].equals(new Terminal("foo")));
+            assert.ok(got[1].equals(new Terminal("bar")));
+          },
         },
 
         /* Optional */
@@ -792,12 +791,11 @@ suite("terms", () => {
         "Sequence#subjects": {
           subject: new Sequence([new Terminal("foo"), new Terminal("bar")]),
           property: "subjects",
-          assert: (got) =>
-            assert.ok(
-              got.length === 2 &&
-                got[0].equals(new Terminal("foo")) &&
-                got[1].equals(new Terminal("bar")),
-            ),
+          assert: (got) => {
+            assert.equal(got.length, 2);
+            assert.ok(got[0].equals(new Terminal("foo")));
+            assert.ok(got[1].equals(new Terminal("bar")));
+          },
         },
 
         /* Terminal */
@@ -819,6 +817,7 @@ suite("terms", () => {
       };
 
       for (const [name, testcase] of Object.entries(testdata)) {
+        // eslint-disable-next-line test/require-assertion
         test(name, () => {
           const { assert, property, subject } = testcase;
           assert(subject[property]);

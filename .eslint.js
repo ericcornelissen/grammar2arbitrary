@@ -14,7 +14,13 @@ export default defineConfig([
       "test/consistent-modifier-style": ["error"],
       "test/consistent-test-context-name": ["error"],
       "test/consistent-test-filename": ["error"],
-      "test/consistent-test-it": ["error"],
+      "test/consistent-test-it": [
+        "error",
+        {
+          fn: "test",
+          withinDescribe: "test",
+        },
+      ],
       "test/hooks-order": ["error"],
       "test/max-assertions": ["error"],
       "test/max-nested-describe": ["error"],
@@ -44,7 +50,7 @@ export default defineConfig([
       "test/no-export": ["error"],
       "test/no-identical-assertion-arguments": ["error"],
       "test/no-identical-title": ["error"],
-      "test/no-import-test-files": ["error"],
+      "test/no-import-test-files": ["off"],
       "test/no-incorrect-deep-equal": ["error"],
       "test/no-incorrect-strict-equal": ["error"],
       "test/no-late-test-activity": ["error"],

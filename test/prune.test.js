@@ -154,12 +154,12 @@ suite("prune", () => {
 
       const got = prune({ baseRules, rules });
       assert.deepEqual(got.keys(), want.keys());
-      for (const [name, rule] of got.entries()) {
-        assert.ok(rule.equals(want.get(name)));
-      }
-      for (const [name, rule] of want.entries()) {
-        assert.ok(rule.equals(got.get(name)));
-      }
+      assert.ok(
+        got.entries().every(([name, rule]) => rule.equals(want.get(name))),
+      );
+      assert.ok(
+        want.entries().every(([name, rule]) => rule.equals(got.get(name))),
+      );
     });
   }
 });
