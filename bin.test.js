@@ -72,14 +72,16 @@ suite("usage", () => {
     rm("testdata/example.js", { force: true });
 
     const { status } = run([
-      "--base",
+      oneof("-b", "--base"),
       "Expression",
-      "--export",
+      oneof("-e", "--export"),
       "example",
-      "--inFile",
+      oneof("-i", "--inFile"),
       "testdata/example.ohm",
-      "--outFile",
+      oneof("-o", "--outFile"),
       "testdata/example.js",
+      oneof("-O", "--optimize"),
+      oneof("0", "1", "2"),
     ]);
     assert.equal(status, 0);
 
@@ -95,14 +97,16 @@ suite("usage", () => {
     rm("testdata/externals.js", { force: true });
 
     const { status } = run([
-      "--base",
+      oneof("-b", "--base"),
       "LocalOrExternal",
-      "--export",
+      oneof("-e", "--export"),
       "example",
-      "--inFile",
+      oneof("-i", "--inFile"),
       "testdata/externals.ohm",
-      "--outFile",
+      oneof("-o", "--outFile"),
       "testdata/externals.js",
+      oneof("-O", "--optimize"),
+      oneof("0", "1", "2"),
     ]);
     assert.equal(status, 0);
 
@@ -123,14 +127,16 @@ suite("usage", () => {
     rm("testdata/json.js", { force: true });
 
     const { status } = run([
-      "--base",
+      oneof("-b", "--base"),
       "Json",
-      "--export",
+      oneof("-e", "--export"),
       "example",
-      "--inFile",
+      oneof("-i", "--inFile"),
       "testdata/json.ohm",
-      "--outFile",
+      oneof("-o", "--outFile"),
       "testdata/json.js",
+      oneof("-O", "--optimize"),
+      oneof("0", "1", "2"),
     ]);
     assert.equal(status, 0);
 
@@ -147,4 +153,9 @@ suite("usage", () => {
 
 function run(args) {
   return spawnSync("./bin.js", args, { encoding: "utf-8" });
+}
+
+function oneof(...options) {
+  const n = Math.floor(Math.random() * options.length);
+  return options[n];
 }
