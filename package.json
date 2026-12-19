@@ -33,7 +33,7 @@
     "ohm-js": "^17.0.3"
   },
   "peerDependencies": {
-    "fast-check": "^4.8.0"
+    "fast-check": "^5.0.0"
   },
   "devDependencies": {
     "eslint": "10.16.0",
