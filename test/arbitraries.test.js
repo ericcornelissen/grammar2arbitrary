@@ -46,6 +46,10 @@ suite("toArbitrary", () => {
       term: new Apply("ruleFoobar"),
       want: `tie("ruleFoobar")`,
     },
+    "rule application, parameterized": {
+      term: new Apply("ruleFoo", [new Terminal("bar")]),
+      want: `fc.tuple(fc.constant("bar")).chain(par["ruleFoo"])`,
+    },
     "sequence of terminals": {
       term: new Sequence([new Terminal("foo"), new Terminal("bar")]),
       want: `fc.tuple(fc.constant("foo"),fc.constant("bar")).map(array=>array.join(""))`,

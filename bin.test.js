@@ -143,6 +143,7 @@ suite("usage", () => {
     const { example } = await import("./testdata/json.js");
     fc.assert(
       fc.property(example(), (value) => {
+        console.log(value);
         assert.doesNotThrow(() => {
           JSON.parse(value);
         });

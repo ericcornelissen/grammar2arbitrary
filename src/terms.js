@@ -34,14 +34,22 @@ export class Term {
 }
 
 export class Apply extends Term {
+  #arguments;
   #identifier;
 
-  constructor(identifier) {
+  constructor(identifier, args = []) {
     super(secret);
 
     assert(typeof identifier === "string");
+    assert(Array.isArray(args));
+    assert(args.every((t) => t instanceof Term));
 
+    this.#arguments = args;
     this.#identifier = identifier;
+  }
+
+  get arguments() {
+    return this.#arguments;
   }
 
   get identifier() {
@@ -52,6 +60,7 @@ export class Apply extends Term {
     assert(arguments.length === 1);
     return (
       that instanceof Apply &&
+      this.#arguments.every((t, i) => t.equals(that.arguments[i])) &&
       this.#identifier === that.#identifier &&
       super.equals(that)
     );
@@ -256,5 +265,54 @@ export class Terminal extends Term {
       this.#term === that.#term &&
       super.equals(that)
     );
+  }
+}
+
+export class Parameter extends Term {
+  #index;
+
+  constructor(index) {
+    super(secret);
+
+    assert(arguments.length === 1);
+    assert(Number.isFinite(index));
+
+    this.#index = index;
+  }
+
+  get index() {
+    return this.#index;
+  }
+
+  equals(that) {
+    assert(arguments.length === 1);
+    return (
+      that instanceof Parameter &&
+      this.#index === that.#index &&
+      super.equals(that)
+    );
+  }
+}
+
+export function isParametric(term) {
+  switch (true) {
+    case term instanceof Apply:
+      return term.arguments.some(isParametric);
+    case term instanceof External:
+      return false;
+    case term instanceof OneOf:
+      return term.options.some(isParametric);
+    case term instanceof Optional:
+      return isParametric(term.option);
+    case term instanceof Parameter:
+      return true;
+    case term instanceof Range:
+      return false;
+    case term instanceof Repeat:
+      return isParametric(term.subject);
+    case term instanceof Sequence:
+      return term.subjects.some(isParametric);
+    case term instanceof Terminal:
+      return false;
   }
 }
