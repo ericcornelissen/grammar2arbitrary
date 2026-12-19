@@ -75,10 +75,8 @@ function ruleToArbitrary(rule) {
       const value = escapeTerminal(rule.term);
       return `fc.constant("${value}")`;
     }
-    default: {
-      assert(false);
-    }
   }
+  assert(false);
 }
 
 function constraintToArbitrary(constraint) {
@@ -92,10 +90,8 @@ function constraintToArbitrary(constraint) {
       const array = `["${exclusions.join('","')}"]`;
       return `.filter(string=>!${array}.includes(string))`;
     }
-    default: {
-      assert(false);
-    }
   }
+  assert(false);
 }
 
 function escapeTerminal(term) {
