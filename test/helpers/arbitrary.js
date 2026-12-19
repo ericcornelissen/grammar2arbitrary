@@ -24,7 +24,8 @@ export function constraint() {
 }
 
 export function term() {
-  const TERM = "Term";
+  const OUTER = "Outer";
+  const INNER = "Inner";
 
   const APPLY = "Apply";
   const EXTERNAL = "External";
@@ -36,9 +37,9 @@ export function term() {
   const TERMINAL = "Terminal";
 
   return fc.letrec((tie) => ({
-    [TERM]: fc.oneof(
+    [OUTER]: fc.oneof(tie(INNER), tie(EXTERNAL)),
+    [INNER]: fc.oneof(
       tie(APPLY),
-      tie(EXTERNAL),
       tie(ONE_OF),
       tie(OPTIONAL),
       tie(RANGE),
@@ -50,9 +51,9 @@ export function term() {
     [APPLY]: fc.string().map((identifier) => new Apply(identifier)),
     [EXTERNAL]: fc.integer().map((identifier) => new External(identifier)),
     [ONE_OF]: fc
-      .array(tie(TERM), { minLength: 1 })
+      .array(tie(INNER), { minLength: 1 })
       .map((options) => new OneOf(options)),
-    [OPTIONAL]: tie(TERM).map((option) => new Optional(option)),
+    [OPTIONAL]: tie(INNER).map((option) => new Optional(option)),
     [RANGE]: fc
       .tuple(fc.integer(), fc.integer())
       .filter(([a, b]) => a !== b)
@@ -60,13 +61,13 @@ export function term() {
       .map(([start, end]) => new Range(start, end)),
     [REPEAT]: fc
       .record({
-        subject: tie(TERM),
+        subject: tie(INNER),
         parameters: fc.record({ min: fc.integer() }),
       })
       .map(({ subject, parameters }) => new Repeat(subject, parameters)),
     [SEQUENCE]: fc
-      .array(tie(TERM), { minLength: 1 })
+      .array(tie(INNER), { minLength: 1 })
       .map((subjects) => new Sequence(subjects)),
     [TERMINAL]: fc.string().map((term) => new Terminal(term)),
-  }))[TERM];
+  }))[OUTER];
 }

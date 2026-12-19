@@ -3,9 +3,14 @@
 import * as assert from "node:assert/strict";
 import { suite, test } from "node:test";
 
+import * as fc from "fast-check";
+
+import * as arbitrary from "./helpers/arbitrary.js";
+
 import { Not } from "../src/constraints.js";
 import {
   Apply,
+  External,
   OneOf,
   Optional,
   Range,
@@ -136,4 +141,24 @@ suite("toArbitrary", () => {
       assert.equal(got, want);
     });
   }
+
+  test("arbitrary", async () => {
+    await fc.assert(
+      fc.property(
+        arbitrary.term().filter((term) => !(term instanceof External)),
+        (term) => {
+          const result = toArbitrary(term);
+          assert.equal(typeof result, "string");
+        },
+      ),
+    );
+  });
+
+  test("external", () => {
+    const term = new External(1);
+
+    assert.throws(() => {
+      toArbitrary(term);
+    }, /assert\(false\)/);
+  });
 });
