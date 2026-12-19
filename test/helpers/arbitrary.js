@@ -2,6 +2,7 @@
 
 import * as fc from "fast-check";
 
+import { None, Not } from "../../src/constraints.js";
 import {
   Apply,
   External,
@@ -12,6 +13,15 @@ import {
   Sequence,
   Terminal,
 } from "../../src/terms.js";
+
+export function constraint() {
+  return fc.oneof(
+    fc.constant(null).map(() => new None()),
+    fc
+      .array(fc.string(), { minLength: 1 })
+      .map((exclusions) => new Not(exclusions)),
+  );
+}
 
 export function term() {
   const TERM = "Term";
