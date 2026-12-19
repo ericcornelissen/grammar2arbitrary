@@ -13,6 +13,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -66,6 +67,11 @@ suite("terms", () => {
       "Apply and Optional": {
         a: new Apply("Foobar"),
         b: new Optional(new Apply("Foobar")),
+        want: false,
+      },
+      "Apply and Parameter": {
+        a: new Apply("Foobar"),
+        b: new Parameter(42),
         want: false,
       },
       "Apply and Range": {
@@ -133,6 +139,11 @@ suite("terms", () => {
       "External and Optional": {
         a: new External(42),
         b: new Optional(new Terminal("Foobar")),
+        want: false,
+      },
+      "External and Parameter": {
+        a: new External(6),
+        b: new Parameter(7),
         want: false,
       },
       "External and Range": {
@@ -214,6 +225,11 @@ suite("terms", () => {
         b: new Optional(new Terminal("foobar")),
         want: false,
       },
+      "OneOf and Parameter": {
+        a: new OneOf([new Terminal("foo"), new Terminal("bar")]),
+        b: new Parameter(42),
+        want: false,
+      },
       "OneOf and Range": {
         a: new OneOf([new Terminal("foo"), new Terminal("bar")]),
         b: new Range(3, 14),
@@ -293,6 +309,11 @@ suite("terms", () => {
         b: new OneOf([new Terminal("foo"), new Terminal("bar")]),
         want: false,
       },
+      "Optional and Parameter": {
+        a: new Optional(new Terminal("foobar")),
+        b: new Parameter(42),
+        want: false,
+      },
       "Optional and Range": {
         a: new Optional(new Terminal("foobar")),
         b: new Range(3, 14),
@@ -310,6 +331,78 @@ suite("terms", () => {
       },
       "Optional and Terminal": {
         a: new Optional(new Terminal("foobar")),
+        b: new Terminal("foobar"),
+        want: false,
+      },
+
+      /* Optional */
+      "Parameter and Parameter, identical": {
+        a: new Parameter(42),
+        b: new Parameter(42),
+        want: true,
+      },
+      "Parameter and Parameter, different": {
+        a: new Parameter(6),
+        b: new Parameter(7),
+        want: false,
+      },
+      "Parameter with constraint and Parameter": {
+        a: new Parameter(42).withConstraint(new Not(["bar"])),
+        b: new Parameter(24),
+        want: false,
+      },
+      "Parameter and Parameter with constraint": {
+        a: new Parameter(42),
+        b: new Parameter(42).withConstraint(new Not(["bar"])),
+        want: false,
+      },
+      "Parameter with constraint and Parameter with constraint, identical": {
+        a: new Parameter(42).withConstraint(new Not(["bar"])),
+        b: new Parameter(42).withConstraint(new Not(["bar"])),
+        want: true,
+      },
+      "Parameter with constraint and Parameter with constraint, different": {
+        a: new Parameter(42).withConstraint(new Not(["bar"])),
+        b: new Parameter(42).withConstraint(new Not(["baz"])),
+        want: false,
+      },
+      "Parameter and Apply": {
+        a: new Parameter(42),
+        b: new Apply("Foobar"),
+        want: false,
+      },
+      "Parameter and External": {
+        a: new Parameter(42),
+        b: new External(42),
+        want: false,
+      },
+      "Parameter and OneOf": {
+        a: new Parameter(42),
+        b: new OneOf([new Terminal("foo"), new Terminal("bar")]),
+        want: false,
+      },
+      "Parameter and Optional": {
+        a: new Parameter(42),
+        b: new Optional(new Terminal("foobar")),
+        want: false,
+      },
+      "Parameter and Range": {
+        a: new Parameter(42),
+        b: new Range(3, 14),
+        want: false,
+      },
+      "Parameter and Repeat": {
+        a: new Parameter(42),
+        b: new Repeat(new Terminal("foobar"), { min: 1 }),
+        want: false,
+      },
+      "Parameter and Sequence": {
+        a: new Parameter(42),
+        b: new Sequence([new Terminal("foo"), new Terminal("bar")]),
+        want: false,
+      },
+      "Parameter and Terminal": {
+        a: new Parameter(42),
         b: new Terminal("foobar"),
         want: false,
       },
@@ -373,6 +466,11 @@ suite("terms", () => {
       "Range and Optional": {
         a: new Range(3, 14),
         b: new Optional(new Terminal("foobar")),
+        want: false,
+      },
+      "Range and Parameter": {
+        a: new Range(3, 14),
+        b: new Parameter(42),
         want: false,
       },
       "Range and Repeat": {
@@ -464,6 +562,11 @@ suite("terms", () => {
         b: new Optional(new Terminal("foobar")),
         want: false,
       },
+      "Repeat and Parameter": {
+        a: new Repeat(new Terminal("foobar"), { min: 0 }),
+        b: new Parameter(42),
+        want: false,
+      },
       "Repeat and Range": {
         a: new Repeat(new Terminal("foobar"), { min: 0 }),
         b: new Range(3, 14),
@@ -549,6 +652,11 @@ suite("terms", () => {
         b: new Optional(new Terminal("foobar")),
         want: false,
       },
+      "Sequence and Parameter": {
+        a: new Sequence([new Terminal("foo"), new Terminal("bar")]),
+        b: new Parameter(42),
+        want: false,
+      },
       "Sequence and Range": {
         a: new Sequence([new Terminal("foo"), new Terminal("bar")]),
         b: new Range(3, 14),
@@ -614,6 +722,11 @@ suite("terms", () => {
       "Terminal and Optional": {
         a: new Terminal("foobar"),
         b: new Optional(new Terminal("foobar")),
+        want: false,
+      },
+      "Terminal and Parameter": {
+        a: new Terminal("foobar"),
+        b: new Parameter(42),
         want: false,
       },
       "Terminal and Range": {
@@ -731,6 +844,23 @@ suite("terms", () => {
           subject: new Optional(new Terminal("foobar")),
           property: "option",
           assert: (got) => assert.ok(got.equals(new Terminal("foobar"))),
+        },
+
+        /* Parameter */
+        "Parameter#constraint, default": {
+          subject: new Parameter(42),
+          property: "constraint",
+          assert: (got) => assert.ok(got.equals(new None())),
+        },
+        "Parameter#constraint, default": {
+          subject: new Parameter(42).withConstraint(new Not(["foobar"])),
+          property: "constraint",
+          assert: (got) => assert.ok(got.equals(new Not(["foobar"]))),
+        },
+        "Parameter#constant": {
+          subject: new Parameter(42),
+          property: "index",
+          assert: (got) => assert.equal(got, 42),
         },
 
         /* Range */
@@ -881,6 +1011,20 @@ suite("terms", () => {
           property: "option",
           value: new Terminal("foobaz"),
           want: /^TypeError: Cannot set property option /,
+        },
+
+        /* Parameter */
+        "Parameter#constraint": {
+          subject: new Parameter(42).withConstraint(new Not(["foobar"])),
+          property: "constraint",
+          value: new None(),
+          want: /^TypeError: Cannot set property constraint /,
+        },
+        "Parameter#constant": {
+          subject: new Parameter(6),
+          property: "index",
+          value: 7,
+          want: /^TypeError: Cannot set property index /,
         },
 
         /* Range */

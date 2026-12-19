@@ -13,6 +13,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -50,6 +51,10 @@ suite("toArbitrary", () => {
     "rule application": {
       term: new Apply("ruleFoobar"),
       want: `tie("ruleFoobar")`,
+    },
+    "rule application, parameterized": {
+      term: new Apply("ruleFoo", [new Terminal("bar")]),
+      want: `fc.tuple(fc.constant("bar")).chain(par["ruleFoo"])`,
     },
     "sequence of terminals": {
       term: new Sequence([new Terminal("foo"), new Terminal("bar")]),
@@ -92,6 +97,10 @@ suite("toArbitrary", () => {
     range: {
       term: new Range(3, 14),
       want: `fc.integer({min:3,max:14}).map(String.fromCharCode)`,
+    },
+    parameter: {
+      term: new Parameter(42),
+      want: `fc.constant(args[42])`,
     },
     "0-or-1 terminal": {
       term: new Optional(new Terminal("foobar")),

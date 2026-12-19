@@ -7,6 +7,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -39,6 +40,7 @@ export function prune({ baseRules, rules }) {
         return rule.subjects.flatMap(observe);
       }
       case rule instanceof External:
+      case rule instanceof Parameter:
       case rule instanceof Range:
       case rule instanceof Terminal: {
         return [];

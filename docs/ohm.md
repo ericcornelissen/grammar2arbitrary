@@ -54,6 +54,12 @@ Example {
   Range = "a".."z"
   // The resulting arbitrary generates strings consisting of any characters from
   // "a" to "z" (including).
+
+
+  // Terms can be parameterized.
+  Twice<x> = x ":" x
+  TwiceExample = Twice<BaseRule>
+  // The resulting arbitrary will produce "a:a", "b:b", and "c:c".
 }
 ```
 
@@ -126,9 +132,7 @@ export function wrapper(options) {
   be explicitly encoded in your grammar.
 - [Built-in rules] are not supported.
 - [Negative lookahead] (`~`) are not supported.
-- [Parameterized rules] (`ruleName<arg>`) are not supported.
 
 [negative lookahead]: https://ohmjs.org/docs/syntax-reference#negative-lookahead-
-[parameterized rules]: https://ohmjs.org/docs/syntax-reference#parameterized-rules
 [built-in rules]: https://ohmjs.org/docs/syntax-reference#built-in-rules
 [Syntactic and Lexical]: https://ohmjs.org/docs/syntax-reference#syntactic-lexical

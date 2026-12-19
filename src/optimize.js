@@ -8,6 +8,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -59,6 +60,9 @@ function flatten(rules) {
         const constraint = rule.constraint;
         const option = flatten(rule.option);
         return new Optional(option).withConstraint(constraint);
+      }
+      case rule instanceof Parameter: {
+        return rule;
       }
       case rule instanceof Range: {
         return rule;
@@ -135,6 +139,9 @@ function simplify(rules) {
         subject = simplify(subject);
 
         return new Optional(subject).withConstraint(constraint);
+      }
+      case rule instanceof Parameter: {
+        return rule;
       }
       case rule instanceof Range: {
         return rule;
@@ -219,6 +226,9 @@ function merge(a, b) {
       return null;
     }
     case a instanceof Optional: {
+      return null;
+    }
+    case a instanceof Parameter: {
       return null;
     }
     case a instanceof Range: {
