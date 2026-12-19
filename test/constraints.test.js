@@ -3,6 +3,10 @@
 import * as assert from "node:assert/strict";
 import { suite, test } from "node:test";
 
+import * as fc from "fast-check";
+
+import * as arbitrary from "./helpers/arbitrary.js";
+
 import { None, Not } from "../src/constraints.js";
 
 suite("constraints", () => {
@@ -49,6 +53,18 @@ suite("constraints", () => {
         assert.equal(a.equals(b), want);
       });
     }
+
+    test("arbitrary", async () => {
+      await fc.assert(
+        fc.property(
+          fc.tuple(arbitrary.constraint(), arbitrary.constraint()),
+          ([constraint1, constraint2]) => {
+            const result = constraint1.equals(constraint2);
+            assert.equal(typeof result, "boolean");
+          },
+        ),
+      );
+    });
   });
 
   suite("properties", () => {

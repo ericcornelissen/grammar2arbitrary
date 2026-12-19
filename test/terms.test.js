@@ -640,8 +640,8 @@ suite("terms", () => {
       });
     }
 
-    test("arbitrary", () => {
-      fc.assert(
+    test("arbitrary", async () => {
+      await fc.assert(
         fc.property(
           fc.tuple(arbitrary.term(), arbitrary.term()),
           ([term1, term2]) => {
