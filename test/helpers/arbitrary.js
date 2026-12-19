@@ -8,6 +8,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -31,6 +32,7 @@ export function term() {
   const EXTERNAL = "External";
   const ONE_OF = "OneOf";
   const OPTIONAL = "Optional";
+  const PARAMETER = "Parameter";
   const RANGE = "Range";
   const REPEAT = "Repeat";
   const SEQUENCE = "Sequence";
@@ -51,6 +53,7 @@ export function term() {
         tie(APPLY),
         tie(ONE_OF),
         tie(OPTIONAL),
+        tie(PARAMETER),
         tie(RANGE),
         tie(REPEAT),
         tie(SEQUENCE),
@@ -64,6 +67,7 @@ export function term() {
       .array(tie(INNER), { minLength: 1 })
       .map((options) => new OneOf(options)),
     [OPTIONAL]: tie(INNER).map((option) => new Optional(option)),
+    [PARAMETER]: fc.integer().map((index) => new Parameter(index)),
     [RANGE]: fc
       .tuple(fc.integer(), fc.integer())
       .filter(([a, b]) => a !== b)

@@ -9,6 +9,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -128,6 +129,48 @@ suite("parseConstraint", () => {
           ],
         ]),
       },
+      "parameterized rule": {
+        input: `
+          ParameterizedExample {
+            Parameterized<p> = "foo" p
+            Use = Parameterized<"bar">
+          }
+        `,
+        want: new Map([
+          [
+            "Parameterized",
+            new Sequence([new Terminal("foo"), new Parameter(0)]),
+          ],
+          ["Use", new Apply("Parameterized", [new Terminal("bar")])],
+        ]),
+      },
+      "parameterized rule 1": {
+        input: `
+          ParameterizedExample {
+            Repeat<x> = x x
+            Use = Repeat<"foobar">
+          }
+        `,
+        want: new Map([
+          ["Repeat", new Sequence([new Parameter(0), new Parameter(0)])],
+          ["Use", new Apply("Repeat", [new Terminal("foobar")])],
+        ]),
+      },
+      "parameterized rule 2": {
+        input: `
+          ParameterizedExample {
+            Join<x, y> = x y
+            Use = Join<"foo", "bar">
+          }
+        `,
+        want: new Map([
+          ["Join", new Sequence([new Parameter(0), new Parameter(1)])],
+          [
+            "Use",
+            new Apply("Join", [new Terminal("foo"), new Terminal("bar")]),
+          ],
+        ]),
+      },
       "with a simple constaint": {
         input: `
           TestGrammar {
@@ -223,43 +266,43 @@ suite("parseConstraint", () => {
       "negative lookahead": {
         want: /^Error: generating a negative lookahead \(~\) is not supported$/,
         input: `
-          TestGrammar {
-            NegativeLookahead = ~ "n/a"
-          }
-        `,
+            TestGrammar {
+              NegativeLookahead = ~ "n/a"
+            }
+          `,
       },
       "negative range": {
         want: /^Error: Cannot range from 'z' to 'a'$/,
         input: `
-          TestGrammar {
-            NegativeRange = "z".."a"
-          }
-        `,
+            TestGrammar {
+              NegativeRange = "z".."a"
+            }
+          `,
       },
-      "parameterized rule": {
-        input: `
-          TestGrammar {
-            Repeat<x> = x x
-          }
-        `,
-        want: /^Error: generating parameterized rules \(ruleName<arg>\) is not supported$/,
-      },
+      // "parameterized rule": {
+      //   input: `
+      //     TestGrammar {
+      //       Repeat<x> = x x
+      //     }
+      //   `,
+      //   want: /^Error: generating parameterized rules \(ruleName<arg>\) is not supported$/,
+      // },
       "invalid constaint, incomplete NOT list": {
         input: `
-          TestGrammar {
-            Constrained (NOT "incomplete)
-              = "foo" | "bar"
-          }
-        `,
+            TestGrammar {
+              Constrained (NOT "incomplete)
+                = "foo" | "bar"
+            }
+          `,
         want: /^Error: invalid 'NOT "a", "b", ...' modifier: 'NOT "incomplete'$/,
       },
       "invalid constaint, invalid NOT list": {
         input: `
-          TestGrammar {
-            Constrained (NOT "foo "bar)
-              = "foo" | "bar"
-          }
-        `,
+            TestGrammar {
+              Constrained (NOT "foo "bar)
+                = "foo" | "bar"
+            }
+          `,
         want: /^Error: invalid 'NOT "a", "b", ...' modifier: 'NOT "foo "bar'$/,
       },
     };

@@ -14,6 +14,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -196,6 +197,20 @@ suite("optimize", () => {
         ["Foo", new Optional(new Optional(new Optional(new Terminal("bar"))))],
       ]),
       want: new Map([["Foo", new Optional(new Terminal("bar"))]]),
+    },
+
+    /* Parameter */
+    "Parameter without constraint": {
+      rules: new Map([["Foo", new Parameter(42)]]),
+      want: new Map([["Foo", new Parameter(42)]]),
+    },
+    "Parameter with constraint": {
+      rules: new Map([
+        ["Foo", new Parameter(42).withConstraint(new Not(["bar"]))],
+      ]),
+      want: new Map([
+        ["Foo", new Parameter(42).withConstraint(new Not(["bar"]))],
+      ]),
     },
 
     /* Range */

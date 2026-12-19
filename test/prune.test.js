@@ -8,6 +8,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -102,6 +103,17 @@ suite("prune", () => {
       want: new Map([
         ["Foo", new Apply("Bar")],
         ["Bar", new Range(3, 14)],
+      ]),
+    },
+    Parameter: {
+      baseRules: ["Foo"],
+      rules: new Map([
+        ["Foo", new Apply("Bar")],
+        ["Bar", new Parameter(42)],
+      ]),
+      want: new Map([
+        ["Foo", new Apply("Bar")],
+        ["Bar", new Parameter(42)],
       ]),
     },
     Terminal: {

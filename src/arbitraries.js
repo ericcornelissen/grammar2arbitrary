@@ -7,6 +7,7 @@ import {
   Apply,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -26,7 +27,12 @@ function ruleToArbitrary(rule) {
   switch (true) {
     case rule instanceof Apply: {
       const identifier = rule.identifier;
-      return `tie("${identifier}")`;
+      const args = rule.arguments.map(ruleToArbitrary);
+      if (args.length === 0) {
+        return `tie("${identifier}")`;
+      }
+
+      return `fc.tuple(${args.join(",")}).chain(par["${identifier}"])`;
     }
     case rule instanceof OneOf: {
       if (rule.options.every((option) => option instanceof Terminal)) {
@@ -45,6 +51,10 @@ function ruleToArbitrary(rule) {
     case rule instanceof Optional: {
       const option = toArbitrary(rule.option);
       return `fc.option(${option},{nil:""})`;
+    }
+    case rule instanceof Parameter: {
+      const index = rule.index;
+      return `fc.constant(args[${index}])`;
     }
     case rule instanceof Range: {
       const { start, end } = rule.range;

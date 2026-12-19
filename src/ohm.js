@@ -10,6 +10,7 @@ import {
   External,
   OneOf,
   Optional,
+  Parameter,
   Range,
   Repeat,
   Sequence,
@@ -45,7 +46,9 @@ function ohmTermToAbstractTerm(term) {
       return new OneOf(term.terms.map(ohmTermToAbstractTerm));
     }
     case term instanceof ohm.pexprs.Apply: {
-      return new Apply(term.ruleName);
+      const identifier = term.ruleName;
+      const args = term.args.map(ohmTermToAbstractTerm);
+      return new Apply(identifier, args);
     }
     case term instanceof ohm.pexprs.Not: {
       throw new Error("generating a negative lookahead (~) is not supported");
@@ -54,9 +57,7 @@ function ohmTermToAbstractTerm(term) {
       return new Optional(ohmTermToAbstractTerm(term.expr));
     }
     case term instanceof ohm.pexprs.Param: {
-      throw new Error(
-        "generating parameterized rules (ruleName<arg>) is not supported",
-      );
+      return new Parameter(term.index);
     }
     case term instanceof ohm.pexprs.Plus: {
       return new Repeat(ohmTermToAbstractTerm(term.expr), { min: 1 });
