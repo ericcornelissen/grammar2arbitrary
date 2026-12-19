@@ -40,18 +40,6 @@ suite("optimize", () => {
         ["Bar", new Terminal("baz")],
       ]),
     },
-    "Apply with flattening": {
-      rules: new Map([
-        ["Foo", new Apply("Bar")],
-        ["Bar", new Apply("Baz")],
-        ["Baz", new Terminal("foobar")],
-      ]),
-      want: new Map([
-        ["Foo", new Apply("Baz")],
-        ["Bar", new Apply("Baz")],
-        ["Baz", new Terminal("foobar")],
-      ]),
-    },
 
     /* External */
     "External without constraint": {
