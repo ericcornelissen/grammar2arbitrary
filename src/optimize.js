@@ -254,7 +254,6 @@ function merge(a, b) {
 
       return null;
     }
-    default:
-      assert(false);
   }
+  assert(false);
 }
