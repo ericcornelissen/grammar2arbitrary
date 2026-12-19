@@ -36,16 +36,26 @@ export function term() {
   const SEQUENCE = "Sequence";
   const TERMINAL = "Terminal";
 
+  const withConstraint = (arbitrary) =>
+    fc.oneof(
+      arbitrary,
+      fc
+        .tuple(arbitrary, constraint())
+        .map(([term, constraint]) => term.withConstraint(constraint)),
+    );
+
   return fc.letrec((tie) => ({
-    [OUTER]: fc.oneof(tie(INNER), tie(EXTERNAL)),
-    [INNER]: fc.oneof(
-      tie(APPLY),
-      tie(ONE_OF),
-      tie(OPTIONAL),
-      tie(RANGE),
-      tie(REPEAT),
-      tie(SEQUENCE),
-      tie(TERMINAL),
+    [OUTER]: fc.oneof(tie(INNER), withConstraint(tie(EXTERNAL))),
+    [INNER]: withConstraint(
+      fc.oneof(
+        tie(APPLY),
+        tie(ONE_OF),
+        tie(OPTIONAL),
+        tie(RANGE),
+        tie(REPEAT),
+        tie(SEQUENCE),
+        tie(TERMINAL),
+      ),
     ),
 
     [APPLY]: fc.string().map((identifier) => new Apply(identifier)),
