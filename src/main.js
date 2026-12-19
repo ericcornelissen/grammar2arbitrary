@@ -9,7 +9,7 @@ import { External, isParametric } from "./terms.js";
 export function grammer2arbitrary({ baseRules, exportName, level, raw }) {
   let rules = parseGrammar(raw);
   validate({ baseRules, level, rules });
-  rules = optimize(rules, level);
+  if (level > 1) rules = optimize(rules);
   if (level > 0) rules = prune({ baseRules, rules });
   const code = generateSourceCode({ baseRules, exportName, rules });
   return code;
