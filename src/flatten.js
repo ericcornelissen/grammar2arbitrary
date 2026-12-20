@@ -22,6 +22,20 @@ export function flatten(rules) {
   assert(rules instanceof Map);
   assert(rules.keys().every((key) => typeof key === "string"));
   assert(rules.values().every((value) => value instanceof Term));
+  const inline = inliner(rules);
+  const result = new Map();
+  for (let [name, rule] of rules.entries()) {
+    result.set(name, inline(rule, [name]));
+  }
+
+  return result;
+}
+
+function inliner(rules) {
+  assert(arguments.length === 1);
+  assert(rules instanceof Map);
+  assert(rules.keys().every((key) => typeof key === "string"));
+  assert(rules.values().every((value) => value instanceof Term));
   function flatten(rule, seen) {
     assert(arguments.length === 2);
     assert(rule instanceof Term);
@@ -91,10 +105,16 @@ export function flatten(rules) {
     assert(false);
   }
 
-  const result = new Map();
-  for (let [name, rule] of rules.entries()) {
-    result.set(name, flatten(rule, [name]));
+  function nameFor(query) {
+    assert(arguments.length === 1);
+    assert(query instanceof Term);
+    for (const [name, rule] of rules.entries()) {
+      if (rule.equals(query)) {
+        return name;
+      }
+    }
+    assert(false);
   }
 
-  return result;
+  return (rule) => flatten(rule, [nameFor(rule)]);
 }

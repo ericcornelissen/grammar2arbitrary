@@ -20,6 +20,19 @@ export function optimize(rules) {
   assert(rules instanceof Map);
   assert(rules.keys().every((key) => typeof key === "string"));
   assert(rules.values().every((value) => value instanceof Term));
+  const optimize = optimizer(rules);
+  const result = new Map();
+  for (let [name, rule] of rules.entries()) {
+    result.set(name, optimize(rule));
+  }
+
+  return result;
+}
+
+function optimizer(rules) {
+  assert(rules instanceof Map);
+  assert(rules.keys().every((key) => typeof key === "string"));
+  assert(rules.values().every((value) => value instanceof Term));
   function optimize(rule) {
     assert(rule instanceof Term);
     switch (true) {
@@ -131,12 +144,7 @@ export function optimize(rules) {
     assert(false);
   }
 
-  const result = new Map();
-  for (let [name, rule] of rules.entries()) {
-    result.set(name, optimize(rule));
-  }
-
-  return result;
+  return (rule) => optimize(rule);
 }
 
 function merge(a, b) {
