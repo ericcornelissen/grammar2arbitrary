@@ -3,6 +3,7 @@
 import assert from "node:assert";
 
 import { None } from "./constraints.js";
+import { depther, inliner } from "./flatten.js";
 import {
   Apply,
   External,
@@ -33,6 +34,9 @@ function optimizer(rules) {
   assert(rules instanceof Map);
   assert(rules.keys().every((key) => typeof key === "string"));
   assert(rules.values().every((value) => value instanceof Term));
+  const inline = inliner(rules);
+  const depth = depther(rules);
+
   function optimize(rule) {
     assert(rule instanceof Term);
     switch (true) {
@@ -43,26 +47,30 @@ function optimizer(rules) {
         return rule;
       }
       case rule instanceof OneOf: {
-        const constraint = rule.constraint;
-        const subjects = rule.options.map(optimize);
-
-        if (
-          subjects.length === 2 &&
-          subjects[0] instanceof Apply &&
-          subjects[1] instanceof Sequence
-        ) {
-          const apply = subjects[0];
-          const sequence = subjects[1].subjects;
+        for (let i = 0; i < depth(rule); i++) {
+          const tmp = inline(rule, i);
+          const constraint = tmp.constraint;
+          const subjects = tmp.options.map(optimize);
           if (
-            sequence.length === 2 &&
-            sequence[0].equals(apply) &&
-            sequence[1] instanceof Apply &&
-            rule.equals(rules.get(sequence[1].identifier))
+            subjects.length === 2 &&
+            subjects[0] instanceof Apply &&
+            subjects[1] instanceof Sequence
           ) {
-            return new Repeat(apply, { min: 1 }).withConstraint(constraint);
+            const apply = subjects[0];
+            const sequence = subjects[1].subjects;
+            if (
+              sequence.length === 2 &&
+              sequence[0].equals(apply) &&
+              sequence[1] instanceof Apply &&
+              rule.equals(rules.get(sequence[1].identifier))
+            ) {
+              return new Repeat(apply, { min: 1 }).withConstraint(constraint);
+            }
           }
         }
 
+        const constraint = rule.constraint;
+        const subjects = rule.options.map(optimize);
         return new OneOf(subjects).withConstraint(constraint);
       }
       case rule instanceof Optional: {

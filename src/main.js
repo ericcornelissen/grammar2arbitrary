@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { toArbitrary } from "./arbitraries.js";
-import { flatten } from "./flatten.js";
 import { ohm2arbitrary } from "./ohm.js";
 import { optimize } from "./optimize.js";
 import { prune } from "./prune.js";
@@ -10,7 +9,7 @@ import { External, isParametric } from "./terms.js";
 export function grammer2arbitrary({ baseRules, exportName, level, raw }) {
   let rules = parseGrammar(raw);
   validate({ baseRules, level, rules });
-  if (level > 1) rules = optimize(flatten(rules));
+  if (level > 1) rules = optimize(rules);
   if (level > 0) rules = prune({ baseRules, rules });
   const code = generateSourceCode({ baseRules, exportName, rules });
   return code;

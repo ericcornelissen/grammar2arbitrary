@@ -33,7 +33,7 @@ export function flatten(rules) {
   return result;
 }
 
-function inliner(rules) {
+export function inliner(rules) {
   assert(arguments.length === 1);
   assert(rules instanceof Map);
   assert(rules.keys().every((key) => typeof key === "string"));
@@ -42,7 +42,7 @@ function inliner(rules) {
     assert(arguments.length === 3);
     assert(rule instanceof Term);
     assert(Array.isArray(seen));
-    assert(seen.length > 0);
+    assert(seen.length >= 0);
     assert(seen.every((entry) => typeof entry === "string"));
     assert(Number.isFinite(n));
     assert(n >= 0);
@@ -110,21 +110,21 @@ function inliner(rules) {
     assert(false);
   }
 
-  function nameFor(query) {
+  function seenFor(query) {
     assert(arguments.length === 1);
     assert(query instanceof Term);
     for (const [name, rule] of rules.entries()) {
       if (rule.equals(query)) {
-        return name;
+        return [name];
       }
     }
-    assert(false);
+    return [];
   }
 
-  return (rule, n) => flatten(rule, [nameFor(rule)], n);
+  return (rule, n) => flatten(rule, seenFor(rule), n);
 }
 
-function depther(rules) {
+export function depther(rules) {
   assert(arguments.length === 1);
   assert(rules instanceof Map);
   assert(rules.keys().every((key) => typeof key === "string"));
@@ -133,7 +133,7 @@ function depther(rules) {
     assert(arguments.length === 2);
     assert(rule instanceof Term);
     assert(Array.isArray(seen));
-    assert(seen.length > 0);
+    assert(seen.length >= 0);
     assert(seen.every((entry) => typeof entry === "string"));
     switch (true) {
       case rule instanceof Apply: {
@@ -180,16 +180,16 @@ function depther(rules) {
     assert(false);
   }
 
-  function nameFor(query) {
+  function seenFor(query) {
     assert(arguments.length === 1);
     assert(query instanceof Term);
     for (const [name, rule] of rules.entries()) {
       if (rule.equals(query)) {
-        return name;
+        return [name];
       }
     }
-    assert(false);
+    return [];
   }
 
-  return (rule) => depth(rule, [nameFor(rule)]);
+  return (rule) => depth(rule, seenFor(rule));
 }

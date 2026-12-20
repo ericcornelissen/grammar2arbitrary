@@ -139,6 +139,29 @@ suite("optimize", () => {
         ["Digit", new Range(48, 57)],
       ]),
     },
+    "OneOf one-or-more pattern, Ohm (As = A | A As)": {
+      rules: new Map([
+        ["Digits_Single", new Apply("Digit")],
+        [
+          "Digits_Multiple",
+          new Sequence([new Apply("Digit"), new Apply("Digits")]),
+        ],
+        [
+          "Digits",
+          new OneOf([new Apply("Digits_Single"), new Apply("Digits_Multiple")]),
+        ],
+        ["Digit", new Range(48, 57)],
+      ]),
+      want: new Map([
+        ["Digits_Single", new Apply("Digit")],
+        [
+          "Digits_Multiple",
+          new Sequence([new Apply("Digit"), new Apply("Digits")]),
+        ],
+        ["Digits", new Repeat(new Apply("Digit"), { min: 1 })],
+        ["Digit", new Range(48, 57)],
+      ]),
+    },
 
     /* Optional */
     "Optional without constraint": {
