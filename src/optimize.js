@@ -59,6 +59,18 @@ function flatten(rules) {
       case rule instanceof Optional: {
         const constraint = rule.constraint;
         const option = flatten(rule.option);
+
+        if (
+          option.constraint instanceof None &&
+          option instanceof Repeat &&
+          option.parameters.min === 1
+        ) {
+          return new Repeat(option.subject, {
+            ...option.parameters,
+            min: option.parameters.min - 1,
+          }).withConstraint(constraint);
+        }
+
         return new Optional(option).withConstraint(constraint);
       }
       case rule instanceof Parameter: {

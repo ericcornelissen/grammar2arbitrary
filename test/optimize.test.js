@@ -198,6 +198,12 @@ suite("optimize", () => {
       ]),
       want: new Map([["Foo", new Optional(new Terminal("bar"))]]),
     },
+    "Optional of repeat-min-1": {
+      rules: new Map([
+        ["Henry", new Optional(new Repeat(new Terminal("Enyoy"), { min: 1 }))],
+      ]),
+      want: new Map([["Henry", new Repeat(new Terminal("Enyoy"), { min: 0 })]]),
+    },
 
     /* Parameter */
     "Parameter without constraint": {
