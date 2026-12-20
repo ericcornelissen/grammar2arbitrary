@@ -105,13 +105,7 @@ export function optimize(rules) {
         let [previous, current] = [];
         for (current of flattened) {
           if (previous) {
-            let merged;
-            if (previous instanceof Apply) {
-              merged = merge(optimize(rules.get(previous.identifier)), current);
-            } else {
-              merged = merge(previous, current);
-            }
-
+            const merged = merge(previous, current);
             if (merged) {
               current = merged;
             } else {

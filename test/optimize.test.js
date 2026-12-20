@@ -439,26 +439,6 @@ suite("optimize", () => {
         ],
       ]),
     },
-    "Sequence of apply of terminal followed by terminal": {
-      rules: new Map([
-        ["Foobar", new Sequence([new Apply("Foo"), new Terminal("bar")])],
-        ["Foo", new Terminal("foo")],
-      ]),
-      want: new Map([
-        ["Foobar", new Terminal("foobar")],
-        ["Foo", new Terminal("foo")],
-      ]),
-    },
-    "Sequence of apply of sequence followed by terminal": {
-      rules: new Map([
-        ["Foobar", new Sequence([new Apply("Pre"), new Terminal("alakazam")])],
-        ["Pre", new Sequence([new Terminal("abra"), new Terminal("kadabra")])],
-      ]),
-      want: new Map([
-        ["Foobar", new Terminal("abrakadabraalakazam")],
-        ["Pre", new Terminal("abrakadabra")],
-      ]),
-    },
 
     /* Terminal */
     "Terminal without constraint": {

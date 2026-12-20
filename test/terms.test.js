@@ -9,6 +9,7 @@ import * as arbitrary from "./helpers/arbitrary.js";
 
 import { None, Not } from "../src/constraints.js";
 import {
+  Term,
   Apply,
   External,
   OneOf,
@@ -21,6 +22,26 @@ import {
 } from "../src/terms.js";
 
 suite("terms", () => {
+  suite("clone", () => {
+    test("type", async () => {
+      await fc.assert(
+        fc.property(arbitrary.term(), (term) => {
+          const clone = term.clone();
+          assert.ok(clone instanceof Term);
+        }),
+      );
+    });
+
+    test("identical", async () => {
+      await fc.assert(
+        fc.property(arbitrary.term(), (original) => {
+          const clone = original.clone();
+          assert.ok(clone.equals(original));
+        }),
+      );
+    });
+  });
+
   suite("equals", () => {
     const testdata = {
       /* Apply */
@@ -753,13 +774,27 @@ suite("terms", () => {
       });
     }
 
-    test("arbitrary", async () => {
+    test("return type", async () => {
       await fc.assert(
         fc.property(
           fc.tuple(arbitrary.term(), arbitrary.term()),
           ([term1, term2]) => {
             const result = term1.equals(term2);
             assert.equal(typeof result, "boolean");
+          },
+        ),
+      );
+    });
+
+    test("symmetric", async () => {
+      await fc.assert(
+        fc.property(
+          fc.oneof(
+            fc.tuple(arbitrary.term(), arbitrary.term()),
+            arbitrary.term().map((term) => [term, term]),
+          ),
+          ([term1, term2]) => {
+            assert.equal(term1.equals(term2), term2.equals(term1));
           },
         ),
       );
