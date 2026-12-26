@@ -1,0 +1,15 @@
+exports[`toModule > basic example 1`] = `
+"import * as fc from \\"fast-check\\";\\n\\nvar DEFAULT_OPTS = { size: \\"small\\" };\\nvar arbitrary = Symbol();\\n\\nexport function arbitrary(opts=DEFAULT_OPTS) {\\n\\treturn fc.letrec((tie) => {\\n\\t\\treturn {\\n\\t\\t\\t[arbitrary]: fc.oneof(\\n\\t\\t\\t\\t{ depthSize: opts.size || DEFAULT_OPTS.size },\\n\\t\\t\\t\\ttie(\\"Entry\\")\\n\\t\\t\\t),\\n\\t\\t\\t[\\"Entry\\"]: tie(\\"Foo\\"),\\n\\t\\t\\t[\\"Foo\\"]: fc.tuple(fc.constant(\\"foo\\"),tie(\\"Bar\\")).map(array=>array.join(\\"\\")),\\n\\t\\t\\t[\\"Bar\\"]: fc.constantFrom(\\"bar\\",\\"baz\\")\\n\\t\\t};\\n\\t})[arbitrary];\\n}\\n"
+`;
+
+exports[`toModule > with external 1`] = `
+"import * as fc from \\"fast-check\\";\\n\\nvar DEFAULT_OPTS = { size: \\"small\\" };\\nvar arbitrary = Symbol();\\n\\nexport function example(opts=DEFAULT_OPTS, externals) {\\n\\tvar ext = {\\n\\t\\t[42]: externals[\\"There\\"]\\n\\t};\\n\\treturn fc.letrec((tie) => {\\n\\t\\treturn {\\n\\t\\t\\t[arbitrary]: fc.oneof(\\n\\t\\t\\t\\t{ depthSize: opts.size || DEFAULT_OPTS.size },\\n\\t\\t\\t\\ttie(\\"Example\\")\\n\\t\\t\\t),\\n\\t\\t\\t[\\"Example\\"]: fc.constantFrom(\\"Here\\",\\"There\\"),\\n\\t\\t\\t[\\"Here\\"]: fc.constant(\\"foobar\\"),\\n\\t\\t\\t[\\"There\\"]: ext[42]\\n\\t\\t};\\n\\t})[arbitrary];\\n}\\n"
+`;
+
+exports[`toModule > with external and parameter 1`] = `
+"import * as fc from \\"fast-check\\";\\n\\nvar DEFAULT_OPTS = { size: \\"small\\" };\\nvar arbitrary = Symbol();\\n\\nexport function parametric(opts=DEFAULT_OPTS, externals) {\\n\\tvar ext = {\\n\\t\\t[67]: externals[\\"Bar\\"]\\n\\t};\\n\\treturn fc.letrec((tie) => {\\n\\t\\tvar par = {\\n\\t\\t\\t[\\"Quoted\\"]: (args) => fc.tuple(fc.constant(\\"'\\"),fc.constant(args[1]),fc.constant(\\"'\\")).map(array=>array.join(\\"\\"))\\n\\t\\t};\\n\\t\\treturn {\\n\\t\\t\\t[arbitrary]: fc.oneof(\\n\\t\\t\\t\\t{ depthSize: opts.size || DEFAULT_OPTS.size },\\n\\t\\t\\t\\ttie(\\"Foo\\"),\\n\\t\\t\\t\\ttie(\\"Bar\\")\\n\\t\\t\\t),\\n\\t\\t\\t[\\"Foo\\"]: fc.tuple(fc.array(fc.constant(\\"foobar\\"),{minLength:1}).map(array=>array.join(\\"\\"))).chain(par[\\"Quoted\\"]),\\n\\t\\t\\t[\\"Bar\\"]: ext[67]\\n\\t\\t};\\n\\t})[arbitrary];\\n}\\n"
+`;
+
+exports[`toModule > with parameter 1`] = `
+"import * as fc from \\"fast-check\\";\\n\\nvar DEFAULT_OPTS = { size: \\"small\\" };\\nvar arbitrary = Symbol();\\n\\nexport function parametric(opts=DEFAULT_OPTS) {\\n\\treturn fc.letrec((tie) => {\\n\\t\\tvar par = {\\n\\t\\t\\t[\\"Repeat\\"]: (args) => fc.tuple(fc.constant(args[1]),fc.constant(args[1])).map(array=>array.join(\\"\\"))\\n\\t\\t};\\n\\t\\treturn {\\n\\t\\t\\t[arbitrary]: fc.oneof(\\n\\t\\t\\t\\t{ depthSize: opts.size || DEFAULT_OPTS.size },\\n\\t\\t\\t\\ttie(\\"Parametric\\")\\n\\t\\t\\t),\\n\\t\\t\\t[\\"Parametric\\"]: fc.tuple(fc.constant(\\"foobar\\")).chain(par[\\"Repeat\\"])\\n\\t\\t};\\n\\t})[arbitrary];\\n}\\n"
+`;
