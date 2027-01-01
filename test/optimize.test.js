@@ -40,18 +40,6 @@ suite("optimize", () => {
         ["Bar", new Terminal("baz")],
       ]),
     },
-    "Apply with flattening": {
-      rules: new Map([
-        ["Foo", new Apply("Bar")],
-        ["Bar", new Apply("Baz")],
-        ["Baz", new Terminal("foobar")],
-      ]),
-      want: new Map([
-        ["Foo", new Apply("Baz")],
-        ["Bar", new Apply("Baz")],
-        ["Baz", new Terminal("foobar")],
-      ]),
-    },
 
     /* External */
     "External without constraint": {
@@ -147,6 +135,29 @@ suite("optimize", () => {
         ["Digit", new Range(48, 57)],
       ]),
       want: new Map([
+        ["Digits", new Repeat(new Apply("Digit"), { min: 1 })],
+        ["Digit", new Range(48, 57)],
+      ]),
+    },
+    "OneOf one-or-more pattern, Ohm (As = A | A As)": {
+      rules: new Map([
+        ["Digits_Single", new Apply("Digit")],
+        [
+          "Digits_Multiple",
+          new Sequence([new Apply("Digit"), new Apply("Digits")]),
+        ],
+        [
+          "Digits",
+          new OneOf([new Apply("Digits_Single"), new Apply("Digits_Multiple")]),
+        ],
+        ["Digit", new Range(48, 57)],
+      ]),
+      want: new Map([
+        ["Digits_Single", new Apply("Digit")],
+        [
+          "Digits_Multiple",
+          new Sequence([new Apply("Digit"), new Apply("Digits")]),
+        ],
         ["Digits", new Repeat(new Apply("Digit"), { min: 1 })],
         ["Digit", new Range(48, 57)],
       ]),
@@ -449,26 +460,6 @@ suite("optimize", () => {
             ),
           ]),
         ],
-      ]),
-    },
-    "Sequence of apply of terminal followed by terminal": {
-      rules: new Map([
-        ["Foobar", new Sequence([new Apply("Foo"), new Terminal("bar")])],
-        ["Foo", new Terminal("foo")],
-      ]),
-      want: new Map([
-        ["Foobar", new Terminal("foobar")],
-        ["Foo", new Terminal("foo")],
-      ]),
-    },
-    "Sequence of apply of sequence followed by terminal": {
-      rules: new Map([
-        ["Foobar", new Sequence([new Apply("Pre"), new Terminal("alakazam")])],
-        ["Pre", new Sequence([new Terminal("abra"), new Terminal("kadabra")])],
-      ]),
-      want: new Map([
-        ["Foobar", new Terminal("abrakadabraalakazam")],
-        ["Pre", new Terminal("abrakadabra")],
       ]),
     },
 

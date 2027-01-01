@@ -56,6 +56,13 @@ export class Apply extends Term {
     return this.#identifier;
   }
 
+  clone() {
+    assert(arguments.length === 0);
+    return new Apply(this.#identifier, this.#arguments).withConstraint(
+      this.constraint,
+    );
+  }
+
   equals(that) {
     assert(arguments.length === 1);
     return (
@@ -80,6 +87,11 @@ export class External extends Term {
 
   get identifier() {
     return this.#identifier;
+  }
+
+  clone() {
+    assert(arguments.length === 0);
+    return new External(this.#identifier).withConstraint(this.constraint);
   }
 
   equals(that) {
@@ -107,6 +119,11 @@ export class OneOf extends Term {
 
   get options() {
     return this.#options;
+  }
+
+  clone() {
+    assert(arguments.length === 0);
+    return new OneOf(this.#options).withConstraint(this.constraint);
   }
 
   equals(that) {
@@ -137,6 +154,11 @@ export class Optional extends Term {
     return this.#option;
   }
 
+  clone() {
+    assert(arguments.length === 0);
+    return new Optional(this.#option).withConstraint(this.constraint);
+  }
+
   equals(that) {
     assert(arguments.length === 1);
     return (
@@ -161,6 +183,11 @@ export class Parameter extends Term {
 
   get index() {
     return this.#index;
+  }
+
+  clone() {
+    assert(arguments.length === 0);
+    return new Parameter(this.#index).withConstraint(this.constraint);
   }
 
   equals(that) {
@@ -193,6 +220,11 @@ export class Range extends Term {
       start: this.#start,
       end: this.#end,
     };
+  }
+
+  clone() {
+    assert(arguments.length === 0);
+    return new Range(this.#start, this.#end).withConstraint(this.constraint);
   }
 
   equals(that) {
@@ -228,6 +260,13 @@ export class Repeat extends Term {
     return this.#subject;
   }
 
+  clone() {
+    assert(arguments.length === 0);
+    return new Repeat(this.#subject, this.parameters).withConstraint(
+      this.constraint,
+    );
+  }
+
   equals(that) {
     assert(arguments.length === 1);
     return (
@@ -256,6 +295,11 @@ export class Sequence extends Term {
     return this.#subjects;
   }
 
+  clone() {
+    assert(arguments.length === 0);
+    return new Sequence(this.#subjects).withConstraint(this.constraint);
+  }
+
   equals(that) {
     assert(arguments.length === 1);
     return (
@@ -282,6 +326,11 @@ export class Terminal extends Term {
 
   get term() {
     return this.#term;
+  }
+
+  clone() {
+    assert(arguments.length === 0);
+    return new Terminal(this.#term).withConstraint(this.constraint);
   }
 
   equals(that) {
