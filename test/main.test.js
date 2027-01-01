@@ -4,9 +4,9 @@ import * as assert from "node:assert/strict";
 import * as fs from "node:fs/promises";
 import { before, suite, test } from "node:test";
 
-import { grammer2arbitrary } from "../src/main.js";
+import { grammar2arbitrary } from "../src/main.js";
 
-suite("grammer2arbitrary", () => {
+suite("grammar2arbitrary", () => {
   const exportName = "Example";
   const level = 2;
 
@@ -22,7 +22,7 @@ suite("grammer2arbitrary", () => {
 
     const options = { baseRules, exportName, raw, level };
 
-    const script = grammer2arbitrary(options);
+    const script = grammar2arbitrary(options);
     assert.match(script, /export function Example\(/);
     assert.match(script, /tie\("Expression"\)\s*\)/);
   });
@@ -34,7 +34,7 @@ suite("grammer2arbitrary", () => {
       const options = { baseRules, exportName, raw, level };
 
       assert.throws(() => {
-        grammer2arbitrary(options);
+        grammar2arbitrary(options);
       }, /^Error: Not all bases are in the grammar\.\n/);
     });
 
@@ -45,7 +45,7 @@ suite("grammer2arbitrary", () => {
       const options = { baseRules, exportName, raw, level };
 
       assert.throws(() => {
-        grammer2arbitrary(options);
+        grammar2arbitrary(options);
       }, /^Error: Optimization level must be 0, 1, or 2 \(got 67\)/);
     });
   });

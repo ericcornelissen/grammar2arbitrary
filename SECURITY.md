@@ -7,14 +7,14 @@ Private reports will be made public by the maintainers after 7 days with
 best-effort attribution. Nevertheless, we will acknowledge security audits and
 publish vulnerability advisories for legitimate vulnerabilities.
 
-This document should be considered expired after 2027-01-01. If you are reading
+This document should be considered expired after 2027-06-01. If you are reading
 this after that date, try to find an up-to-date version in the official source
 repository.
 
 ## Advisories
 
 An advisory will be created only if a vulnerability affects at least one
-released versions of the project. The affected versions range of an advisory
+released version of the project. The affected version range of an advisory
 will by default include all unsupported versions of the project at the time of
 disclosure.
 

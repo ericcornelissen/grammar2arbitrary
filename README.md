@@ -2,7 +2,7 @@
 
 # grammar2arbitrary
 
-Generate [fast-check] arbitraries from a grammar
+Generate [fast-check] arbitraries from a grammar.
 
 [fast-check]: https://fast-check.dev/ "fast check"
 
@@ -30,7 +30,7 @@ grammar2arbitrary --help
 
 ## Grammars
 
-The only supported grammer is [Ohm], read more in [our Ohm docs].
+The only supported grammar is [Ohm], read more in [our Ohm docs].
 
 [ohm]: https://ohmjs.org/
 [our ohm docs]: ./docs/ohm.md

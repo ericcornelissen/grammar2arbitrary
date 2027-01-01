@@ -5,7 +5,7 @@ import { ohm2arbitrary } from "./ohm.js";
 import { optimize } from "./optimize.js";
 import { prune } from "./prune.js";
 
-export function grammer2arbitrary({ baseRules, exportName, level, raw }) {
+export function grammar2arbitrary({ baseRules, exportName, level, raw }) {
   let rules = parseGrammar(raw);
   validate({ baseRules, level, rules });
   if (level > 1) rules = optimize(rules);

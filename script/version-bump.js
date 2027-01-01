@@ -29,6 +29,10 @@ if (status !== "") {
   exit(1);
 }
 
+const now = Temporal.Now.plainDateISO();
+const year = now.toLocaleString("en-US", { year: "numeric" });
+const month = now.toLocaleString("en-US", { month: "long" });
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = resolve(root, "package.json");
 const packageLockJson = resolve(root, "package-lock.json");
@@ -45,11 +49,9 @@ await writeFile(packageLockJson, JSON.stringify(lockfile, null, 2) + "\n");
 
 const manfile = await readFile(manDotOne, { encoding: "utf-8" });
 const lines = manfile.split("\n");
-const date = Temporal.Now.plainDateISO().toLocaleString("en-US", {
-  month: "long",
-  year: "numeric",
-});
-lines[0] = `.TH "grammar2arbitrary" "1" "${date}" "v${manifest.version}" "User Commands"`;
+const crLine = lines.findIndex((line) => line.startsWith("Copyright "));
+lines[0] = `.TH "grammar2arbitrary" "1" "${month} ${year}" "v${manifest.version}" "User Commands"`;
+lines[crLine] = `Copyright \\(co ${year} Eric Cornelissen`;
 await writeFile(manDotOne, lines.join("\n"));
 
 execSync("git commit --all --message 'version bump'");
