@@ -1,28 +1,30 @@
 // SPDX-License-Identifier: MIT-0
 
-import * as console from "node:console";
+import console from "node:console";
 import process from "node:process";
 
 const configModule = await import("../.eslint.js");
 const configArray = configModule.default;
 
 const all = new Set();
-const docs = new Map();
 const configured = new Set();
+const links = new Map();
 
 for (const config of configArray) {
   for (const pluginName in config.plugins) {
     const plugin = config.plugins[pluginName];
     for (const ruleName in plugin.rules) {
       const rule = plugin.rules[ruleName];
-      if (!rule?.meta?.deprecated) {
-        const ruleId = pluginName ? `${pluginName}/${ruleName}` : ruleName;
-        all.add(ruleId);
+      if (rule?.meta?.deprecated) {
+        continue;
+      }
 
-        const documentation = rule?.meta?.docs?.url;
-        if (documentation) {
-          docs.set(ruleId, documentation);
-        }
+      const ruleId = pluginName ? `${pluginName}/${ruleName}` : ruleName;
+      all.add(ruleId);
+
+      const documentation = rule?.meta?.docs?.url;
+      if (documentation) {
+        links.set(ruleId, documentation);
       }
     }
   }
@@ -36,11 +38,10 @@ const unconfigured = all.difference(configured);
 if (unconfigured.size > 0) {
   for (const rule of unconfigured) {
     const text = `'${rule}'`;
-    const documentation = docs.has(rule)
-      ? `(\u001B]8;;${docs.get(rule)}\u001B\\docs\u001B]8;;\u001B\\)`
-      : "";
-    console.log(text, documentation);
+    const link = links.has(rule) ? `(<${links.get(rule)}>)` : "";
+    console.log(`${text} ${link}`);
   }
+
   console.log("");
   console.log(
     unconfigured.size,
@@ -49,6 +50,26 @@ if (unconfigured.size > 0) {
   );
 
   process.exit(1);
-} else {
-  console.log("No problems detected");
 }
+
+const overconfigured = configured
+  .difference(all)
+  .keys()
+  .filter((rule) => rule.includes("/"))
+  .toArray();
+if (overconfigured.length > 0) {
+  for (const rule of overconfigured) {
+    console.log(`'${rule}'`);
+  }
+
+  console.log("");
+  console.log(
+    overconfigured.length,
+    "rule(s) configured but not found.",
+    "Remove each of them.",
+  );
+
+  process.exit(1);
+}
+
+console.log("No problems detected");

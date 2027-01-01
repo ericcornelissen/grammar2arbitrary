@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { argv, exit, versions } from "node:process";
 import { parseArgs } from "node:util";
 
-import { grammer2arbitrary } from "./src/main.js";
+import { grammar2arbitrary } from "./src/main.js";
 import manifest from "./package.json" with { type: "json" };
 
 /* --- Args ----------------------------------------------------------------- */
@@ -71,7 +71,7 @@ https://github.com/ericcornelissen/grammar2arbitrary`);
 
 try {
   const raw = readFileSync(inFile, "utf-8");
-  const arbitrary = grammer2arbitrary({
+  const arbitrary = grammar2arbitrary({
     baseRules,
     exportName,
     level: Number.parseInt(optimize, 10),

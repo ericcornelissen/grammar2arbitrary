@@ -86,7 +86,7 @@ suite("usage", () => {
     assert.equal(status, 0);
 
     const { example } = await import("./testdata/example.js");
-    fc.assert(
+    await fc.assert(
       fc.property(example(), (expression) => {
         assert.equal(typeof eval(expression), "number");
       }),
@@ -116,7 +116,7 @@ suite("usage", () => {
     };
 
     const { example } = await import("./testdata/externals.js");
-    fc.assert(
+    await fc.assert(
       fc.property(example(opts, externals), (value) => {
         assert.ok(["foo", "bar", "baz"].includes(value));
       }),
@@ -141,7 +141,7 @@ suite("usage", () => {
     assert.equal(status, 0);
 
     const { example } = await import("./testdata/json.js");
-    fc.assert(
+    await fc.assert(
       fc.property(example(), (value) => {
         assert.doesNotThrow(() => {
           JSON.parse(value);

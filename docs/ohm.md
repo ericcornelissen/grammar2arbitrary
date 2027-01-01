@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 
-# Ohm Grammer
+# Ohm Grammar
 
 The [Ohm] language can be used to write grammars that `grammar2arbitrary` can
 generate [fast-check] arbitraries for. This document describes how this can be
@@ -44,7 +44,7 @@ Example {
   // instances of BaseRule, or 2) 1-or-more instances of BaseRule.
 
 
-  // Alteration with different lengths require case names
+  // Alterations with different lengths require case names
   Cases = BaseRule                   -- case1
         | BaseRule Optional          -- case2
         | Application "-" Optional   -- case3
@@ -52,7 +52,7 @@ Example {
 
   // Terms can be a range of characters
   Range = "a".."z"
-  // The resulting arbitrary generates strings consisting of any characters from
+  // The resulting arbitrary generates strings consisting of any character from
   // "a" to "z" (including).
 
 
@@ -90,7 +90,7 @@ which will generate any word consisting of one or more letters, but not "if" or
 ## External Rules
 
 External rule definitions allow you to use arbitraries defined somewhere else in
-you grammar. This can be useful when composing arbitraries or when migrating
+your grammar. This can be useful when composing arbitraries or when migrating
 from a non-grammar arbitrary to a grammar-based one.
 
 To create an external rule, simply omit the rule's definition from the grammar:
@@ -131,8 +131,8 @@ export function wrapper(options) {
 - No distinction is made between [Syntactic and Lexical] rules; Whitespace must
   be explicitly encoded in your grammar.
 - [Built-in rules] are not supported.
-- [Negative lookahead] (`~`) are not supported.
+- [Negative lookaheads] (`~`) are not supported.
 
-[negative lookahead]: https://ohmjs.org/docs/syntax-reference#negative-lookahead-
+[negative lookaheads]: https://ohmjs.org/docs/syntax-reference#negative-lookahead-
 [built-in rules]: https://ohmjs.org/docs/syntax-reference#built-in-rules
 [Syntactic and Lexical]: https://ohmjs.org/docs/syntax-reference#syntactic-lexical
